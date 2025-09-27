@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Sparkles, Users, Trophy, Zap } from 'lucide-react';
-import yalaBottleImage from '@assets/generated_images/Yala_soft_drink_bottle_4f87a210.png';
+import yalaBottleImage from '@assets/yala_deserto_brand_story.jpg';
 
 export default function BrandStory() {
   const values = [
@@ -130,8 +130,8 @@ export default function BrandStory() {
               
               <img 
                 src={yalaBottleImage}
-                alt="Garrafa Yala premium"
-                className="relative z-10 w-80 h-auto object-contain drop-shadow-2xl"
+                alt="Yala no deserto - História da marca"
+                className="relative z-10 w-80 h-60 object-cover rounded-lg drop-shadow-2xl"
                 data-testid="img-yala-bottle"
               />
               
