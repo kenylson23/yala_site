@@ -1,18 +1,10 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 
 interface CursorConfig {
   enabled?: boolean;
   size?: number;
   trailLength?: number;
   colorTransitionSpeed?: number;
-}
-
-interface CursorState {
-  x: number;
-  y: number;
-  isHovering: boolean;
-  currentColor: string;
-  isVisible: boolean;
 }
 
 export function useCustomCursor(config: CursorConfig = {}) {
@@ -23,19 +15,19 @@ export function useCustomCursor(config: CursorConfig = {}) {
     colorTransitionSpeed = 200
   } = config;
 
-  const [cursorState, setCursorState] = useState<CursorState>({
-    x: 0,
-    y: 0,
-    isHovering: false,
-    currentColor: '#DC2626', // Default red
-    isVisible: false
-  });
-
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const trailRef = useRef<HTMLDivElement[]>([]);
   const animationFrameRef = useRef<number>();
-  const mousePosition = useRef({ x: 0, y: 0 });
-  const targetPosition = useRef({ x: 0, y: 0 });
+  const isInitialized = useRef(false);
+  
+  // Use refs instead of state to avoid re-renders
+  const cursorState = useRef({
+    x: 0,
+    y: 0,
+    isHovering: false,
+    currentColor: '#DC2626',
+    isVisible: false
+  });
 
   // Color mapping based on elements
   const colorMap = {
@@ -54,113 +46,25 @@ export function useCustomCursor(config: CursorConfig = {}) {
     limao: '#EAB308'
   };
 
-  // Create cursor and trail elements
-  const createCursorElements = useCallback(() => {
-    if (!enabled || typeof window === 'undefined') return;
-
-    // Hide default cursor
-    document.body.style.cursor = 'none';
-
-    // Create main cursor element
-    const cursor = document.createElement('div');
-    cursor.className = 'custom-cursor';
-    cursor.style.cssText = `
-      position: fixed;
-      width: ${size}px;
-      height: ${size}px;
-      background: radial-gradient(circle, ${cursorState.currentColor}80 0%, ${cursorState.currentColor}40 50%, transparent 70%);
-      border: 2px solid ${cursorState.currentColor};
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 10000;
-      mix-blend-mode: multiply;
-      transition: all ${colorTransitionSpeed}ms ease;
-      transform: translate(-50%, -50%) scale(1);
-      backdrop-filter: blur(1px);
-      box-shadow: 0 0 20px ${cursorState.currentColor}40;
-    `;
-    
-    document.body.appendChild(cursor);
-    cursorRef.current = cursor;
-
-    // Create trail elements
-    for (let i = 0; i < trailLength; i++) {
-      const trail = document.createElement('div');
-      trail.className = 'cursor-trail';
-      const opacity = (trailLength - i) / trailLength * 0.6;
-      const scale = (trailLength - i) / trailLength * 0.8;
-      
-      trail.style.cssText = `
-        position: fixed;
-        width: ${size * 0.6}px;
-        height: ${size * 0.6}px;
-        background: radial-gradient(circle, ${cursorState.currentColor}${Math.floor(opacity * 80)} 0%, transparent 70%);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: ${9999 - i};
-        transform: translate(-50%, -50%) scale(${scale});
-        transition: opacity 100ms ease;
-      `;
-      
-      document.body.appendChild(trail);
-      trailRef.current.push(trail);
-    }
-  }, [enabled, size, trailLength, colorTransitionSpeed, cursorState.currentColor]);
-
-  // Update cursor position with smooth animation
-  const updateCursorPosition = useCallback(() => {
+  // Update cursor style directly in DOM
+  const updateCursorStyle = useCallback((color: string, isHovering: boolean = false) => {
     if (!cursorRef.current || !enabled) return;
 
-    // Smooth interpolation
-    const lerp = (start: number, end: number, factor: number) => {
-      return start + (end - start) * factor;
-    };
-
-    targetPosition.current.x = lerp(targetPosition.current.x, mousePosition.current.x, 0.15);
-    targetPosition.current.y = lerp(targetPosition.current.y, mousePosition.current.y, 0.15);
-
-    // Update main cursor
-    cursorRef.current.style.left = `${targetPosition.current.x}px`;
-    cursorRef.current.style.top = `${targetPosition.current.y}px`;
-
-    // Update trail elements with delay
-    trailRef.current.forEach((trail, index) => {
-      const delay = (index + 1) * 0.02;
-      const trailX = lerp(targetPosition.current.x, mousePosition.current.x, delay);
-      const trailY = lerp(targetPosition.current.y, mousePosition.current.y, delay);
-      
-      trail.style.left = `${trailX}px`;
-      trail.style.top = `${trailY}px`;
-    });
-
-    animationFrameRef.current = requestAnimationFrame(updateCursorPosition);
-  }, [enabled]);
-
-  // Update cursor color and style
-  const updateCursorStyle = useCallback((color: string, scale: number = 1) => {
-    if (!cursorRef.current || !enabled) return;
-
-    const transition = `all ${colorTransitionSpeed}ms ease`;
+    const scale = isHovering ? 1.5 : 1;
+    const opacity = cursorState.current.isVisible ? 1 : 0;
     
+    cursorRef.current.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    cursorRef.current.style.opacity = opacity.toString();
     cursorRef.current.style.background = `radial-gradient(circle, ${color}80 0%, ${color}40 50%, transparent 70%)`;
     cursorRef.current.style.borderColor = color;
-    cursorRef.current.style.boxShadow = `0 0 20px ${color}40`;
-    cursorRef.current.style.transform = `translate(-50%, -50%) scale(${scale})`;
-    cursorRef.current.style.transition = transition;
-
-    // Update trail colors
-    trailRef.current.forEach((trail, index) => {
-      const opacity = (trailLength - index) / trailLength * 0.6;
-      trail.style.background = `radial-gradient(circle, ${color}${Math.floor(opacity * 80)} 0%, transparent 70%)`;
-      trail.style.transition = transition;
-    });
-
-    setCursorState(prev => ({ ...prev, currentColor: color }));
-  }, [enabled, colorTransitionSpeed, trailLength]);
+    cursorRef.current.style.transition = `transform ${colorTransitionSpeed}ms ease, background ${colorTransitionSpeed}ms ease, border-color ${colorTransitionSpeed}ms ease`;
+    
+    cursorState.current.currentColor = color;
+    cursorState.current.isHovering = isHovering;
+  }, [enabled, colorTransitionSpeed]);
 
   // Get color from element
   const getElementColor = useCallback((element: Element): string => {
-    // Ensure element is valid
     if (!element || !(element instanceof Element)) {
       return colorMap.default;
     }
@@ -200,147 +104,230 @@ export function useCustomCursor(config: CursorConfig = {}) {
     return colorMap.default;
   }, []);
 
+  // Update cursor position directly in DOM
+  const updateCursorPosition = useCallback((x: number, y: number) => {
+    if (!cursorRef.current) return;
+
+    cursorState.current.x = x;
+    cursorState.current.y = y;
+    
+    cursorRef.current.style.left = `${x}px`;
+    cursorRef.current.style.top = `${y}px`;
+
+    // Update trail positions
+    trailRef.current.forEach((trailElement, index) => {
+      if (trailElement) {
+        const delay = index * 20;
+        const trailOpacity = (trailLength - index) / trailLength * 0.3;
+        const trailSize = size * (0.3 + (trailLength - index) / trailLength * 0.4);
+        
+        setTimeout(() => {
+          trailElement.style.left = `${x}px`;
+          trailElement.style.top = `${y}px`;
+          trailElement.style.opacity = trailOpacity.toString();
+          trailElement.style.width = `${trailSize}px`;
+          trailElement.style.height = `${trailSize}px`;
+        }, delay);
+      }
+    });
+  }, [size, trailLength]);
+
+  // Create cursor and trail elements
+  const createCursorElements = useCallback(() => {
+    if (!enabled || typeof window === 'undefined' || isInitialized.current) return;
+
+    isInitialized.current = true;
+
+    // Hide default cursor
+    document.body.style.cursor = 'none';
+
+    // Create main cursor element
+    const cursor = document.createElement('div');
+    cursor.className = 'custom-cursor';
+    cursor.style.cssText = `
+      position: fixed;
+      width: ${size}px;
+      height: ${size}px;
+      background: radial-gradient(circle, ${cursorState.current.currentColor}80 0%, ${cursorState.current.currentColor}40 50%, transparent 70%);
+      border: 2px solid ${cursorState.current.currentColor};
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: transform ${colorTransitionSpeed}ms ease, background ${colorTransitionSpeed}ms ease, border-color ${colorTransitionSpeed}ms ease;
+      mix-blend-mode: difference;
+    `;
+    
+    document.body.appendChild(cursor);
+    cursorRef.current = cursor;
+
+    // Create trail elements
+    for (let i = 0; i < trailLength; i++) {
+      const trailElement = document.createElement('div');
+      trailElement.className = 'cursor-trail';
+      trailElement.style.cssText = `
+        position: fixed;
+        width: ${size * 0.3}px;
+        height: ${size * 0.3}px;
+        background: ${cursorState.current.currentColor}40;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 100ms ease;
+      `;
+      document.body.appendChild(trailElement);
+      trailRef.current.push(trailElement);
+    }
+  }, [enabled, size, trailLength, colorTransitionSpeed]);
+
   // Handle mouse move
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!enabled) return;
+    
+    updateCursorPosition(e.clientX, e.clientY);
+    
+    if (!cursorState.current.isVisible) {
+      cursorState.current.isVisible = true;
+      if (cursorRef.current) {
+        cursorRef.current.style.opacity = '1';
+      }
+    }
 
-    mousePosition.current = { x: e.clientX, y: e.clientY };
-
-    setCursorState(prev => ({
-      ...prev,
-      x: e.clientX,
-      y: e.clientY,
-      isVisible: true
-    }));
-
-    // Check element under cursor
+    // Check element under cursor for color change
     const elementUnder = document.elementFromPoint(e.clientX, e.clientY);
     if (elementUnder && elementUnder instanceof Element) {
       const newColor = getElementColor(elementUnder);
-      if (newColor !== cursorState.currentColor) {
-        updateCursorStyle(newColor);
+      if (newColor !== cursorState.current.currentColor) {
+        updateCursorStyle(newColor, cursorState.current.isHovering);
       }
     }
-  }, [enabled, cursorState.currentColor, getElementColor, updateCursorStyle]);
+  }, [enabled, getElementColor, updateCursorStyle, updateCursorPosition]);
 
-  // Handle mouse enter (hover start)
-  const handleMouseEnter = useCallback((e: MouseEvent) => {
+  // Handle element hover with pointer events for better detection
+  const handlePointerOver = useCallback((e: PointerEvent) => {
     if (!enabled) return;
-
-    setCursorState(prev => ({ ...prev, isHovering: true }));
     
-    const element = e.target as Element;
-    const color = getElementColor(element);
-    updateCursorStyle(color, 1.3); // Scale up on hover
+    const target = e.target as Element;
+    if (target && target instanceof Element) {
+      const isInteractive = target.tagName === 'BUTTON' || 
+                           target.closest('button') || 
+                           target.tagName === 'A' || 
+                           target.closest('a') ||
+                           target.tagName === 'INPUT' ||
+                           target.tagName === 'TEXTAREA' ||
+                           target.classList.contains('product-card');
+
+      if (isInteractive) {
+        const color = getElementColor(target);
+        updateCursorStyle(color, true);
+      }
+    }
   }, [enabled, getElementColor, updateCursorStyle]);
 
-  // Handle mouse leave (hover end)
+  const handlePointerOut = useCallback((e: PointerEvent) => {
+    if (!enabled) return;
+    
+    const target = e.target as Element;
+    if (target && target instanceof Element) {
+      const isInteractive = target.tagName === 'BUTTON' || 
+                           target.closest('button') || 
+                           target.tagName === 'A' || 
+                           target.closest('a') ||
+                           target.tagName === 'INPUT' ||
+                           target.tagName === 'TEXTAREA' ||
+                           target.classList.contains('product-card');
+
+      if (isInteractive) {
+        const color = getElementColor(target);
+        updateCursorStyle(color, false);
+      }
+    }
+  }, [enabled, getElementColor, updateCursorStyle]);
+
+  // Handle mouse leave
   const handleMouseLeave = useCallback(() => {
     if (!enabled) return;
-
-    setCursorState(prev => ({ ...prev, isHovering: false }));
-    updateCursorStyle(colorMap.default, 1); // Back to normal
-  }, [enabled, updateCursorStyle]);
-
-  // Handle mouse down
-  const handleMouseDown = useCallback(() => {
-    if (!enabled) return;
-
-    updateCursorStyle(cursorState.currentColor, 0.8); // Scale down on click
-  }, [enabled, cursorState.currentColor, updateCursorStyle]);
-
-  // Handle mouse up
-  const handleMouseUp = useCallback(() => {
-    if (!enabled) return;
-
-    const scale = cursorState.isHovering ? 1.3 : 1;
-    updateCursorStyle(cursorState.currentColor, scale);
-  }, [enabled, cursorState.isHovering, cursorState.currentColor, updateCursorStyle]);
-
-  // Handle mouse leave window
-  const handleMouseLeaveWindow = useCallback(() => {
-    if (!enabled) return;
-
-    setCursorState(prev => ({ ...prev, isVisible: false }));
     
+    cursorState.current.isVisible = false;
     if (cursorRef.current) {
       cursorRef.current.style.opacity = '0';
     }
-    trailRef.current.forEach(trail => {
-      trail.style.opacity = '0';
+    
+    // Hide trail elements
+    trailRef.current.forEach(trailElement => {
+      if (trailElement) {
+        trailElement.style.opacity = '0';
+      }
     });
   }, [enabled]);
 
-  // Handle mouse enter window
-  const handleMouseEnterWindow = useCallback(() => {
+  // Handle mouse enter
+  const handleMouseEnter = useCallback(() => {
     if (!enabled) return;
-
-    setCursorState(prev => ({ ...prev, isVisible: true }));
     
+    cursorState.current.isVisible = true;
     if (cursorRef.current) {
       cursorRef.current.style.opacity = '1';
     }
-    trailRef.current.forEach(trail => {
-      trail.style.opacity = '1';
-    });
   }, [enabled]);
 
-  // Setup event listeners and cursor elements
+  // Cleanup function
+  const cleanup = useCallback(() => {
+    // Remove event listeners
+    document.removeEventListener('mousemove', handleMouseMove);
+    document.removeEventListener('pointerover', handlePointerOver, true);
+    document.removeEventListener('pointerout', handlePointerOut, true);
+    document.removeEventListener('mouseenter', handleMouseEnter);
+    document.removeEventListener('mouseleave', handleMouseLeave);
+
+    // Remove cursor elements
+    if (cursorRef.current) {
+      document.body.removeChild(cursorRef.current);
+      cursorRef.current = null;
+    }
+
+    // Remove trail elements
+    trailRef.current.forEach(trailElement => {
+      if (trailElement && document.body.contains(trailElement)) {
+        document.body.removeChild(trailElement);
+      }
+    });
+    trailRef.current = [];
+
+    // Restore default cursor
+    document.body.style.cursor = '';
+    
+    // Cancel animation frame
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+
+    isInitialized.current = false;
+  }, [handleMouseMove, handlePointerOver, handlePointerOut, handleMouseEnter, handleMouseLeave]);
+
+  // Initialize cursor
   useEffect(() => {
-    if (!enabled || typeof window === 'undefined') return;
+    if (!enabled) return;
 
     createCursorElements();
 
-    document.addEventListener('mousemove', handleMouseMove);
+    // Add event listeners
+    document.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('pointerover', handlePointerOver, { capture: true, passive: true });
+    document.addEventListener('pointerout', handlePointerOut, { capture: true, passive: true });
     document.addEventListener('mouseenter', handleMouseEnter);
     document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('mouseup', handleMouseUp);
-    document.addEventListener('mouseleave', handleMouseLeaveWindow);
-    document.addEventListener('mouseenter', handleMouseEnterWindow);
 
-    // Start animation loop
-    updateCursorPosition();
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseenter', handleMouseEnter);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('mouseleave', handleMouseLeaveWindow);
-      document.removeEventListener('mouseenter', handleMouseEnterWindow);
-
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-
-      // Cleanup cursor elements
-      if (cursorRef.current) {
-        cursorRef.current.remove();
-      }
-      trailRef.current.forEach(trail => trail.remove());
-      trailRef.current = [];
-
-      // Restore default cursor
-      document.body.style.cursor = 'auto';
-    };
-  }, [enabled, createCursorElements, handleMouseMove, handleMouseEnter, handleMouseLeave, 
-      handleMouseDown, handleMouseUp, handleMouseLeaveWindow, handleMouseEnterWindow, updateCursorPosition]);
-
-  // Public API
-  const setCursorColor = useCallback((color: string) => {
-    updateCursorStyle(color);
-  }, [updateCursorStyle]);
-
-  const resetCursor = useCallback(() => {
-    updateCursorStyle(colorMap.default, 1);
-  }, [updateCursorStyle]);
+    return cleanup;
+  }, [enabled, createCursorElements, handleMouseMove, handlePointerOver, handlePointerOut, handleMouseEnter, handleMouseLeave, cleanup]);
 
   return {
-    cursorState,
-    setCursorColor,
-    resetCursor,
-    colorMap
+    enabled,
+    cleanup,
+    // Expose current state for debugging (read-only)
+    getCurrentState: () => ({ ...cursorState.current })
   };
 }
