@@ -24,25 +24,11 @@ export default function Hero() {
           playsInline
           className="w-full h-full object-cover"
         />
-        {/* Multi-layered gradient overlay for depth */}
+        {/* Light overlay for text readability */}
         <div 
           className="absolute inset-0"
           style={{
-            background: `
-              radial-gradient(circle at 20% 80%, rgba(220, 38, 38, 0.8) 0%, transparent 50%),
-              radial-gradient(circle at 80% 20%, rgba(185, 28, 28, 0.7) 0%, transparent 50%),
-              linear-gradient(135deg, rgba(220, 38, 38, 0.75) 0%, rgba(185, 28, 28, 0.65) 100%)
-            `
-          }}
-        />
-        {/* Subtle texture overlay */}
-        <div 
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
-              radial-gradient(circle at 75% 75%, rgba(255,255,255,0.08) 0%, transparent 50%)
-            `
+            background: `rgba(0, 0, 0, 0.3)`
           }}
         />
       </div>
