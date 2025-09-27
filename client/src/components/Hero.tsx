@@ -1,14 +1,85 @@
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import heroVideo from '@assets/PixVerse_V5_Image_Text_360P_Smooth_camera_zoom (1)_1758977067658.mp4';
 import { useScrollVideo } from '@/hooks/useScrollVideo';
 
 export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [currentSection, setCurrentSection] = useState('home');
   
+  // Define video segments for each section (assuming 30-second video)
+  const videoMapping = {
+    'home': { start: 0, end: 7, loop: true },      // First 7 seconds - intro/brand
+    'produtos': { start: 7, end: 15, loop: true }, // 7-15 seconds - products focus  
+    'sobre': { start: 15, end: 23, loop: true },   // 15-23 seconds - brand story
+    'contato': { start: 23, end: 30, loop: true }  // 23-30 seconds - contact/call to action
+  };
+
+  // Simple section observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+            const sectionId = entry.target.id;
+            setCurrentSection(prev => {
+              if (sectionId && sectionId !== prev) {
+                console.log(`Section changed to: ${sectionId}`);
+                return sectionId;
+              }
+              return prev;
+            });
+          }
+        });
+      },
+      { 
+        threshold: [0.5],
+        rootMargin: '-20% 0px -20% 0px'
+      }
+    );
+
+    // Observe all sections
+    const sections = ['home', 'produtos', 'sobre', 'contato'];
+    sections.forEach((sectionId) => {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, []); // Remove currentSection from dependency array
+
+  // Handle video segment switching based on current section
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !currentSection) return;
+
+    const segment = videoMapping[currentSection as keyof typeof videoMapping];
+    if (!segment) return;
+
+    console.log(`Switching video to section: ${currentSection}`, segment);
+
+    // Set video to start of segment
+    video.currentTime = segment.start;
+
+    // Set up looping within segment if enabled
+    if (segment.loop) {
+      const handleTimeUpdate = () => {
+        if (video.currentTime >= segment.end) {
+          video.currentTime = segment.start;
+        }
+      };
+
+      video.addEventListener('timeupdate', handleTimeUpdate);
+      return () => video.removeEventListener('timeupdate', handleTimeUpdate);
+    }
+  }, [currentSection]);
+
+  // Enable scroll video control only when on home section
   const { scrollProgress, prefersReducedMotion } = useScrollVideo(videoRef, {
     scrollRange: 2, // 2 viewport heights to control video
-    enabled: true,
+    enabled: currentSection === 'home', // Only on home section
     pauseOnIntersection: true
   });
 
@@ -26,8 +97,9 @@ export default function Hero() {
           src={heroVideo} 
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
           className="w-full h-full object-cover"
+          style={{ willChange: 'transform' }}
         />
         {/* Light overlay for text readability */}
         <div 

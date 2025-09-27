@@ -79,19 +79,18 @@ export function useScrollVideo(
       // Map progress to video time
       const targetTime = progress * videoDuration;
 
+      // Always pause for true scrubbing behavior
+      if (!video.paused) {
+        video.pause();
+      }
+
       // Only update if there's a significant difference to avoid thrashing
       if (Math.abs(video.currentTime - targetTime) > 0.1) {
         video.currentTime = targetTime;
       }
 
-      // Pause/play based on intersection and visibility
-      if (isIntersecting && !document.hidden) {
-        if (video.paused) {
-          video.play().catch(() => {
-            // Ignore play failures (autoplay restrictions)
-          });
-        }
-      } else {
+      // Pause when not visible
+      if (!isIntersecting || document.hidden) {
         if (!video.paused) {
           video.pause();
         }
@@ -135,17 +134,17 @@ export function useScrollVideo(
     };
   }, [enabled, prefersReducedMotion, videoDuration, isIntersecting, scrollRange, videoRef]);
 
-  // Fallback to autoplay for reduced motion users
+  // Handle reduced motion users - show static first frame
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
     if (prefersReducedMotion) {
-      video.autoplay = true;
-      video.loop = true;
-      video.play().catch(() => {
-        // Ignore play failures
-      });
+      video.autoplay = false;
+      video.loop = false;
+      // Show first frame and pause
+      video.currentTime = 0;
+      video.pause();
     } else {
       video.autoplay = false;
       video.loop = false;
