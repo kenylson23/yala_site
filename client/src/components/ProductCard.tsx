@@ -1,5 +1,7 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { RotateCw, BarChart3, Palette, Zap, Droplets, Snowflake } from 'lucide-react';
 
 interface ProductCardProps {
   name: string;
@@ -9,16 +11,40 @@ interface ProductCardProps {
   accentColor?: string;
   image?: string;
   isNew?: boolean;
+  intensity: number;
+  sweetness: number;
+  refreshment: number;
+  category: string;
+  onView360?: () => void;
+  onViewProfile?: () => void;
+  onOpenMixer?: () => void;
 }
 
-export default function ProductCard({ name, description, color, gradient, accentColor, image, isNew = false }: ProductCardProps) {
-  const handleCardClick = () => {
+export default function ProductCard({ 
+  name, 
+  description, 
+  color, 
+  gradient, 
+  accentColor, 
+  image, 
+  isNew = false,
+  intensity,
+  sweetness,
+  refreshment,
+  category,
+  onView360,
+  onViewProfile,
+  onOpenMixer
+}: ProductCardProps) {
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Only handle click if not clicking on buttons
+    if ((e.target as HTMLElement).closest('button')) return;
     console.log(`Product card clicked: ${name}`);
   };
 
   return (
     <Card 
-      className="group hover-elevate cursor-pointer transition-all duration-300"
+      className="group hover-elevate cursor-pointer transition-all duration-300 product-card interactive-transition"
       onClick={handleCardClick}
       data-testid={`card-product-${name.toLowerCase().replace(' ', '-')}`}
     >
@@ -92,7 +118,73 @@ export default function ProductCard({ name, description, color, gradient, accent
           </div>
           <span className="text-xs text-muted-foreground">Sabor {name}</span>
         </div>
+
+        {/* Quick Stats */}
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-card-border/50">
+          <div className="flex gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Zap className="w-3 h-3" />
+              {intensity}/5
+            </span>
+            <span className="flex items-center gap-1">
+              <Droplets className="w-3 h-3" />
+              {sweetness}/5
+            </span>
+            <span className="flex items-center gap-1">
+              <Snowflake className="w-3 h-3" />
+              {refreshment}/5
+            </span>
+          </div>
+          <Badge 
+            variant="secondary" 
+            className="text-xs px-2 py-0.5"
+            style={{ 
+              backgroundColor: `${accentColor || color}20`,
+              color: accentColor || color 
+            }}
+          >
+            {category}
+          </Badge>
+        </div>
       </CardContent>
+
+      {/* Interactive Actions */}
+      <CardFooter className="pt-0 pb-4 px-6">
+        <div className="flex gap-2 w-full">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
+            onClick={onView360}
+            data-testid={`button-360-${name.toLowerCase().replace(' ', '-')}`}
+          >
+            <RotateCw className="w-3 h-3" />
+            360°
+          </Button>
+          
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
+            onClick={onViewProfile}
+            data-testid={`button-profile-${name.toLowerCase().replace(' ', '-')}`}
+          >
+            <BarChart3 className="w-3 h-3" />
+            Perfil
+          </Button>
+          
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
+            onClick={onOpenMixer}
+            data-testid={`button-mix-${name.toLowerCase().replace(' ', '-')}`}
+          >
+            <Palette className="w-3 h-3" />
+            Mix
+          </Button>
+        </div>
+      </CardFooter>
     </Card>
   );
 }

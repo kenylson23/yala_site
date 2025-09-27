@@ -3,6 +3,9 @@ import { Button } from '@/components/ui/button';
 import ProductCard from './ProductCard';
 import ProductFilter, { type ActiveFilters } from './ProductFilter';
 import ProductComparator from './ProductComparator';
+import Product360Preview from './Product360Preview';
+import FlavorProfileRadar from './FlavorProfileRadar';
+import MixingSimulator from './MixingSimulator';
 import { ArrowLeftRight } from 'lucide-react';
 import productsImage from '@assets/generated_images/Yala_flavor_variants_lineup_dcd8dfb0.png';
 
@@ -27,6 +30,13 @@ export default function ProductShowcase() {
     intensity: null,
     features: []
   });
+  
+  // New interactive modals state
+  const [show360Preview, setShow360Preview] = useState(false);
+  const [selectedProduct360, setSelectedProduct360] = useState<Product | null>(null);
+  const [showFlavorProfile, setShowFlavorProfile] = useState(false);
+  const [selectedProductProfile, setSelectedProductProfile] = useState<Product | null>(null);
+  const [showMixingSimulator, setShowMixingSimulator] = useState(false);
 
   // todo: remove mock data
   const allProducts: Product[] = [
@@ -133,6 +143,19 @@ export default function ProductShowcase() {
     console.log('Product comparator opened');
   };
 
+  // New interactive handlers
+  const handleView360 = (product: Product) => {
+    setSelectedProduct360(product);
+    setShow360Preview(true);
+    console.log(`360° preview opened for: ${product.name}`);
+  };
+
+  const handleViewProfile = (product: Product) => {
+    setSelectedProductProfile(product);
+    setShowFlavorProfile(true);
+    console.log(`Flavor profile opened for: ${product.name}`);
+  };
+
   return (
     <section id="produtos" className="py-16 lg:py-24 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -189,7 +212,7 @@ export default function ProductShowcase() {
                 </p>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 product-grid">
                 {filteredProducts.map((product, index) => (
                   <ProductCard
                     key={index}
@@ -199,6 +222,13 @@ export default function ProductShowcase() {
                     gradient={product.gradient}
                     accentColor={product.accentColor}
                     isNew={product.isNew}
+                    intensity={product.intensity}
+                    sweetness={product.sweetness}
+                    refreshment={product.refreshment}
+                    category={product.category}
+                    onView360={() => handleView360(product)}
+                    onViewProfile={() => handleViewProfile(product)}
+                    onOpenMixer={() => setShowMixingSimulator(true)}
                   />
                 ))}
               </div>
@@ -230,6 +260,58 @@ export default function ProductShowcase() {
           products={allProducts}
           isOpen={showComparator}
           onClose={() => setShowComparator(false)}
+        />
+
+        {/* 360° Preview Modal */}
+        {selectedProduct360 && (
+          <Product360Preview
+            productName={selectedProduct360.name}
+            gradient={selectedProduct360.gradient}
+            accentColor={selectedProduct360.accentColor}
+            color={selectedProduct360.color}
+            isOpen={show360Preview}
+            onClose={() => {
+              setShow360Preview(false);
+              setSelectedProduct360(null);
+            }}
+          />
+        )}
+
+        {/* Flavor Profile Radar Modal */}
+        {selectedProductProfile && (
+          <FlavorProfileRadar
+            flavor={{
+              name: selectedProductProfile.name,
+              color: selectedProductProfile.color,
+              gradient: selectedProductProfile.gradient,
+              accentColor: selectedProductProfile.accentColor,
+              intensity: selectedProductProfile.intensity,
+              sweetness: selectedProductProfile.sweetness,
+              refreshment: selectedProductProfile.refreshment,
+              category: selectedProductProfile.category
+            }}
+            isOpen={showFlavorProfile}
+            onClose={() => {
+              setShowFlavorProfile(false);
+              setSelectedProductProfile(null);
+            }}
+          />
+        )}
+
+        {/* Mixing Simulator Modal */}
+        <MixingSimulator
+          flavors={allProducts.map(product => ({
+            name: product.name,
+            color: product.color,
+            gradient: product.gradient,
+            accentColor: product.accentColor,
+            intensity: product.intensity,
+            sweetness: product.sweetness,
+            refreshment: product.refreshment,
+            category: product.category
+          }))}
+          isOpen={showMixingSimulator}
+          onClose={() => setShowMixingSimulator(false)}
         />
       </div>
     </section>

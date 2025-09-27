@@ -278,9 +278,127 @@
   }
 }
 
+/* Modal entrance animations */
+@keyframes modalFadeIn {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+}
+
+@keyframes modalSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Radar chart animation */
+@keyframes radarGrow {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Mixing simulator bottle animation */
+@keyframes bottleFill {
+  0% {
+    height: 0%;
+  }
+  100% {
+    height: 100%;
+  }
+}
+
+/* Pulse effect for interactive elements */
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+/* Smooth appearance for cards */
+@keyframes cardAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Additional gradient utilities */
 .gradient-text {
   @apply bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent;
+}
+
+/* Interactive animation classes */
+.modal-backdrop {
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+.modal-content {
+  animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.radar-chart {
+  animation: radarGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mixing-bottle {
+  overflow: hidden;
+}
+
+.mixing-bottle-fill {
+  animation: bottleFill 1s ease-out;
+}
+
+.product-card {
+  animation: cardAppear 0.5s ease-out;
+}
+
+.product-card:hover .card-highlight {
+  animation: gentlePulse 2s ease-in-out infinite;
+}
+
+/* Smooth transitions for all interactive elements */
+.interactive-transition {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Staggered animation for card grids */
+.product-grid .product-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.product-grid .product-card:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.product-grid .product-card:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.product-grid .product-card:nth-child(4) {
+  animation-delay: 0.4s;
+}
+.product-grid .product-card:nth-child(5) {
+  animation-delay: 0.5s;
 }
 
 /**
