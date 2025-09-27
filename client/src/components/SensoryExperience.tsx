@@ -266,6 +266,14 @@ export default function SensoryExperience() {
     };
   }, [audioSystem, hapticSystem]);
 
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // Cleanup haptic system AudioContext
+      hapticSystem.cleanup();
+    };
+  }, [hapticSystem]);
+
   // Control panel handlers
   const handleAudioToggle = () => {
     audioSystem.toggleAudio();
@@ -278,10 +286,10 @@ export default function SensoryExperience() {
   };
 
   const handleHapticToggle = () => {
-    hapticSystem.toggleHaptic();
+    const newState = hapticSystem.toggleHaptic();
     audioSystem.playInteractionSound('click');
     
-    if (hapticSystem.isEnabled) {
+    if (newState) {
       hapticSystem.hapticSuccess();
     }
   };

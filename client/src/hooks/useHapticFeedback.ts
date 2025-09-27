@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 interface HapticOptions {
   enabledByDefault?: boolean;
@@ -8,6 +8,8 @@ interface HapticOptions {
 export function useHapticFeedback(options: HapticOptions = {}) {
   const { enabledByDefault = true, intensity = 'medium' } = options;
   const enabledRef = useRef(enabledByDefault);
+  const [isEnabledReactive, setIsEnabledReactive] = useState(enabledByDefault);
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   // Check if device supports haptic feedback
   const isSupported = useCallback(() => {
@@ -73,8 +75,15 @@ export function useHapticFeedback(options: HapticOptions = {}) {
 
       // Try iOS specific haptic feedback
       if ((window as any).AudioContext && (window as any).DeviceMotionEvent) {
+        // Reuse or create audio context
+        if (!audioContextRef.current) {
+          audioContextRef.current = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
+        }
+        
+        const audioContext = audioContextRef.current;
+        if (audioContext.state === 'closed') return false;
+        
         // Simulate haptic through audio context (very subtle)
-        const audioContext = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
         
@@ -86,6 +95,12 @@ export function useHapticFeedback(options: HapticOptions = {}) {
         
         oscillator.start();
         oscillator.stop(audioContext.currentTime + 0.01);
+        
+        // Clean up nodes
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          gainNode.disconnect();
+        };
         
         return true;
       }
@@ -110,23 +125,32 @@ export function useHapticFeedback(options: HapticOptions = {}) {
   // Control functions
   const enableHaptic = useCallback(() => {
     enabledRef.current = true;
+    setIsEnabledReactive(true);
   }, []);
 
   const disableHaptic = useCallback(() => {
     enabledRef.current = false;
+    setIsEnabledReactive(false);
   }, []);
 
   const toggleHaptic = useCallback(() => {
-    enabledRef.current = !enabledRef.current;
-    return enabledRef.current;
+    const newState = !enabledRef.current;
+    enabledRef.current = newState;
+    setIsEnabledReactive(newState);
+    return newState;
   }, []);
 
-  // Get current state
-  const isEnabled = useCallback(() => enabledRef.current, []);
+  // Cleanup function
+  const cleanup = useCallback(() => {
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close();
+      audioContextRef.current = null;
+    }
+  }, []);
 
   return {
     isSupported: isSupported(),
-    isEnabled: isEnabled(),
+    isEnabled: isEnabledReactive,
     enableHaptic,
     disableHaptic,
     toggleHaptic,
@@ -138,6 +162,7 @@ export function useHapticFeedback(options: HapticOptions = {}) {
     hapticNotification,
     hapticHeartbeat,
     hapticBubble,
-    hapticCanOpen
+    hapticCanOpen,
+    cleanup
   };
 }
