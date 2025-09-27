@@ -47,6 +47,8 @@ export default function ProductCard({
       className="group hover-elevate cursor-pointer transition-all duration-300 product-card interactive-transition"
       onClick={handleCardClick}
       data-testid={`card-product-${name.toLowerCase().replace(' ', '-')}`}
+      data-cursor-color={name.toLowerCase()}
+      data-product-name={name.toLowerCase()}
     >
       <CardContent className="p-6">
         {/* Product Image */}
@@ -157,6 +159,7 @@ export default function ProductCard({
             className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
             onClick={onView360}
             data-testid={`button-360-${name.toLowerCase().replace(' ', '-')}`}
+            data-cursor-color="button"
           >
             <RotateCw className="w-3 h-3" />
             360°
@@ -168,6 +171,7 @@ export default function ProductCard({
             className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
             onClick={onViewProfile}
             data-testid={`button-profile-${name.toLowerCase().replace(' ', '-')}`}
+            data-cursor-color="button"
           >
             <BarChart3 className="w-3 h-3" />
             Perfil
@@ -179,6 +183,7 @@ export default function ProductCard({
             className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
             onClick={onOpenMixer}
             data-testid={`button-mix-${name.toLowerCase().replace(' ', '-')}`}
+            data-cursor-color="button"
           >
             <Palette className="w-3 h-3" />
             Mix

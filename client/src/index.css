@@ -100,6 +100,18 @@
   --surface-elevated: 0 0% 100%;
   --surface-overlay: rgba(255, 255, 255, 0.95);
 
+  /* Seasonal Theme Variables */
+  --seasonal-primary: 0 85% 50%;
+  --seasonal-accent: 214 80% 42%;
+  --seasonal-background: 0 0% 100%;
+  --seasonal-gradient-hero: linear-gradient(135deg, #DC2626 0%, #1E64C8 100%);
+  --seasonal-gradient-card: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+  --seasonal-gradient-primary: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+  --seasonal-particle-1: #FFC107;
+  --seasonal-particle-2: #FF9800;
+  --seasonal-particle-3: #FF5722;
+  --seasonal-particle-4: #4CAF50;
+
   --font-sans: Open Sans, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -510,5 +522,142 @@
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
+  }
+
+  /* Custom Cursor System */
+  .custom-cursor {
+    transition: all 0.1s ease-out !important;
+    mix-blend-mode: multiply !important;
+    will-change: transform, background, border-color !important;
+  }
+
+  .cursor-trail {
+    transition: opacity 0.2s ease-out !important;
+    will-change: transform, opacity !important;
+  }
+
+  /* Seasonal Theme Classes */
+  .season-summer {
+    --primary: var(--seasonal-primary);
+    --accent: var(--seasonal-accent);
+  }
+
+  .season-autumn {
+    --primary: var(--seasonal-primary);
+    --accent: var(--seasonal-accent);
+  }
+
+  .season-winter {
+    --primary: var(--seasonal-primary);
+    --accent: var(--seasonal-accent);
+  }
+
+  .season-spring {
+    --primary: var(--seasonal-primary);
+    --accent: var(--seasonal-accent);
+  }
+
+  /* Sensory Experience Enhancement */
+  .sensory-enhanced-app {
+    position: relative;
+  }
+
+  /* Only disable selection for specific sensory elements */
+  .custom-cursor,
+  .cursor-trail,
+  .sensory-control-panel {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+
+  /* Disable tap highlight for better sensory experience */
+  .sensory-enhanced-app * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Custom Keyframes for Sensory Effects */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(180deg); }
+  }
+
+  @keyframes sparkle {
+    0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    50% { opacity: 0.7; transform: scale(1.1) rotate(180deg); }
+  }
+
+  @keyframes bubble-pop {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+
+  @keyframes shine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* Hover effects with sensory feedback */
+  .sensory-hover {
+    transition: all 0.2s ease;
+  }
+
+  .sensory-hover:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+
+  /* Product cards with sensory attributes */
+  .product-card {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.6s ease;
+    opacity: 0;
+  }
+
+  .product-card:hover::before {
+    animation: shine 1s ease-in-out;
+    opacity: 1;
+  }
+
+  /* Disable text selection for better sensory experience */
+  .no-select {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  /* Enhanced focus styles for accessibility */
+  .sensory-enhanced-app *:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .custom-cursor,
+    .cursor-trail,
+    .sensory-hover,
+    .product-card,
+    .product-card::before {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
