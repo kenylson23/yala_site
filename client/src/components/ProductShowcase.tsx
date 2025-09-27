@@ -237,21 +237,23 @@ export default function ProductShowcase() {
         </div>
 
         {/* Product Lineup Image */}
-        <div className="relative rounded-lg overflow-hidden shadow-lg">
+        <div className="relative rounded-lg overflow-hidden shadow-lg aspect-[21/9]">
           <img 
             src={productsImage}
             alt="Linha completa de produtos Yala"
-            className="w-full h-64 sm:h-80 lg:h-96 object-cover"
+            className="w-full h-full object-cover object-center"
             data-testid="img-product-lineup"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-          <div className="absolute bottom-6 left-6 text-white">
-            <h3 className="text-2xl font-bold mb-2" data-testid="text-lineup-title">
-              Família Yala Completa
-            </h3>
-            <p className="text-white/90" data-testid="text-lineup-description">
-              Cinco sabores únicos para cada momento do seu dia
-            </p>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+          <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-6 text-white">
+            <div className="bg-black/35 backdrop-blur-sm rounded-lg px-3 py-2 sm:px-4 sm:py-3">
+              <h3 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2" data-testid="text-lineup-title">
+                Família Yala Completa
+              </h3>
+              <p className="text-white/90 text-sm sm:text-base" data-testid="text-lineup-description">
+                Cinco sabores únicos para cada momento do seu dia
+              </p>
+            </div>
           </div>
         </div>
 
