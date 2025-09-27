@@ -53,7 +53,7 @@ export default function Footer() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="border-gray-600 text-gray-300 hover:bg-primary hover:border-primary hover:text-white"
+                  className="border-gray-600 text-gray-300"
                   onClick={() => handleSocialClick('Facebook')}
                   data-testid="button-social-facebook"
                 >
@@ -62,7 +62,7 @@ export default function Footer() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="border-gray-600 text-gray-300 hover:bg-primary hover:border-primary hover:text-white"
+                  className="border-gray-600 text-gray-300"
                   onClick={() => handleSocialClick('Instagram')}
                   data-testid="button-social-instagram"
                 >
@@ -71,7 +71,7 @@ export default function Footer() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="border-gray-600 text-gray-300 hover:bg-primary hover:border-primary hover:text-white"
+                  className="border-gray-600 text-gray-300"
                   onClick={() => handleSocialClick('Twitter')}
                   data-testid="button-social-twitter"
                 >
@@ -92,7 +92,7 @@ export default function Footer() {
                   <input
                     type="text"
                     placeholder="Seu Nome"
-                    className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                    className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
                     data-testid="input-name"
                   />
                 </div>
@@ -100,7 +100,7 @@ export default function Footer() {
                   <input
                     type="email"
                     placeholder="Seu Email"
-                    className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                    className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
                     data-testid="input-email"
                   />
                 </div>
@@ -108,13 +108,13 @@ export default function Footer() {
                   <textarea
                     placeholder="Sua Mensagem"
                     rows={4}
-                    className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary resize-none"
+                    className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent resize-none"
                     data-testid="input-message"
                   ></textarea>
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-primary hover:bg-primary/90 text-white"
+                  className="w-full bg-accent text-accent-foreground"
                   data-testid="button-submit-contact"
                 >
                   Enviar Mensagem
@@ -133,10 +133,10 @@ export default function Footer() {
               © 2024 Yala - Noble Group. Todos os direitos reservados.
             </div>
             <div className="flex gap-6 text-sm">
-              <a href="#" className="text-gray-400 hover:text-primary transition-colors" data-testid="link-privacy">
+              <a href="#" className="text-gray-400 hover:text-accent transition-colors" data-testid="link-privacy">
                 Política de Privacidade
               </a>
-              <a href="#" className="text-gray-400 hover:text-primary transition-colors" data-testid="link-terms">
+              <a href="#" className="text-gray-400 hover:text-accent transition-colors" data-testid="link-terms">
                 Termos de Uso
               </a>
             </div>

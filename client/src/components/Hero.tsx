@@ -166,7 +166,7 @@ export default function Hero() {
         >
           <Button 
             size="lg"
-            className="relative overflow-hidden bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-lg font-semibold border-0 transition-all duration-300"
+            className="relative overflow-hidden bg-accent text-accent-foreground border border-accent-border px-8 py-3 text-lg font-semibold transition-all duration-300"
             onClick={handleCTAClick}
             data-testid="button-hero-cta"
           >

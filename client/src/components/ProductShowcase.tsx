@@ -172,7 +172,7 @@ export default function ProductShowcase() {
           <div className="flex flex-wrap gap-3 justify-center">
             <Button 
               variant="outline" 
-              className="gap-2"
+              className="gap-2 border-accent text-accent"
               onClick={handleOpenComparator}
               data-testid="button-open-comparator"
             >
