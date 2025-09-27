@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import heroImage from '@assets/generated_images/Youth_enjoying_Yala_drinks_a66254b4.png';
+import heroVideo from '@assets/PixVerse_V5_Image_Text_360P_Smooth_camera_zoom (1)_1758977067658.mp4';
 
 export default function Hero() {
   const handleCTAClick = () => {
@@ -14,11 +14,14 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image with Enhanced Gradient Overlay */}
+      {/* Background Video with Enhanced Gradient Overlay */}
       <div className="absolute inset-0 z-0">
-        <img 
-          src={heroImage} 
-          alt="Jovens angolanos aproveitando refrigerantes Yala"
+        <video 
+          src={heroVideo} 
+          autoPlay
+          loop
+          muted
+          playsInline
           className="w-full h-full object-cover"
         />
         {/* Multi-layered gradient overlay for depth */}
