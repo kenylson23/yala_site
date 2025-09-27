@@ -7,7 +7,7 @@ import Product360Preview from './Product360Preview';
 import FlavorProfileRadar from './FlavorProfileRadar';
 import MixingSimulator from './MixingSimulator';
 import { ArrowLeftRight } from 'lucide-react';
-import productsImage from '@assets/generated_images/Yala_flavor_variants_lineup_dcd8dfb0.png';
+import productsImage from '@assets/yala_familia_completa_banner.jpg';
 
 interface Product {
   name: string;
