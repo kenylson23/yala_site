@@ -1,65 +1,195 @@
+import { useState, useMemo } from 'react';
+import { Button } from '@/components/ui/button';
 import ProductCard from './ProductCard';
+import ProductFilter, { type ActiveFilters } from './ProductFilter';
+import ProductComparator from './ProductComparator';
+import { ArrowLeftRight } from 'lucide-react';
 import productsImage from '@assets/generated_images/Yala_flavor_variants_lineup_dcd8dfb0.png';
 
+interface Product {
+  name: string;
+  description: string;
+  color: string;
+  isNew: boolean;
+  category: string;
+  intensity: number;
+  sweetness: number;
+  refreshment: number;
+  features: string[];
+}
+
 export default function ProductShowcase() {
+  const [showComparator, setShowComparator] = useState(false);
+  const [activeFilters, setActiveFilters] = useState<ActiveFilters>({
+    category: null,
+    intensity: null,
+    features: []
+  });
+
   // todo: remove mock data
-  const products = [
+  const allProducts: Product[] = [
     {
       name: "Cola",
       description: "O sabor clássico que conquista gerações. Refrescante e vibrante com o toque especial da Yala.",
       color: "#DC2626",
-      isNew: false
+      isNew: false,
+      category: "Clássicos",
+      intensity: 4,
+      sweetness: 3,
+      refreshment: 4,
+      features: ["Refrescante", "Tradicional"]
     },
     {
       name: "Laranja", 
       description: "Explosão cítrica de sabor laranja natural. Perfeito para momentos de energia e alegria.",
       color: "#EA580C",
-      isNew: false
+      isNew: false,
+      category: "Cítricos",
+      intensity: 3,
+      sweetness: 4,
+      refreshment: 5,
+      features: ["Natural", "Vitaminas", "Doce"]
     },
     {
       name: "Lima",
       description: "Refrescância tropical com sabor lima autêntico. Ideal para os dias quentes de Angola.",
       color: "#16A34A", 
-      isNew: true
+      isNew: true,
+      category: "Tropicais",
+      intensity: 3,
+      sweetness: 2,
+      refreshment: 5,
+      features: ["Refrescante", "Natural"]
     },
     {
       name: "Coco",
       description: "Sabor tropical exótico de coco fresco. Uma experiência única e refrescante.",
-      color: "#FFFFFF",
-      isNew: false
+      color: "#8B4513",
+      isNew: false,
+      category: "Tropicais",
+      intensity: 2,
+      sweetness: 3,
+      refreshment: 4,
+      features: ["Natural", "Doce"]
     },
     {
       name: "Limão",
       description: "Acidez perfeita do limão natural. Revitalizante e cheio de energia jovem.",
       color: "#FDE047",
-      isNew: false
+      isNew: false,
+      category: "Cítricos",
+      intensity: 4,
+      sweetness: 1,
+      refreshment: 5,
+      features: ["Refrescante", "Natural"]
     }
   ];
+
+  // Filter products based on active filters
+  const filteredProducts = useMemo(() => {
+    return allProducts.filter(product => {
+      // Category filter
+      if (activeFilters.category && product.category !== activeFilters.category) {
+        return false;
+      }
+
+      // Intensity filter
+      if (activeFilters.intensity) {
+        const intensityMap = { 'Suave': [1, 2], 'Médio': [3], 'Intenso': [4, 5] };
+        const allowedIntensities = intensityMap[activeFilters.intensity as keyof typeof intensityMap];
+        if (!allowedIntensities.includes(product.intensity)) {
+          return false;
+        }
+      }
+
+      // Features filter
+      if (activeFilters.features.length > 0) {
+        const hasAllFeatures = activeFilters.features.every(feature => 
+          product.features.includes(feature)
+        );
+        if (!hasAllFeatures) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [allProducts, activeFilters]);
+
+  const handleOpenComparator = () => {
+    setShowComparator(true);
+    console.log('Product comparator opened');
+  };
 
   return (
     <section id="produtos" className="py-16 lg:py-24 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-8">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4" data-testid="title-products">
             Nossos <span className="text-primary">Sabores</span>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto" data-testid="description-products">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6" data-testid="description-products">
             Descubra a variedade de sabores Yala. Cada um criado para momentos especiais e energia jovem.
           </p>
+          
+          {/* Action Buttons */}
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Button 
+              variant="outline" 
+              className="gap-2"
+              onClick={handleOpenComparator}
+              data-testid="button-open-comparator"
+            >
+              <ArrowLeftRight className="w-4 h-4" />
+              Comparar Sabores
+            </Button>
+          </div>
         </div>
 
+        {/* Product Filters */}
+        <ProductFilter 
+          activeFilters={activeFilters}
+          onFilterChange={setActiveFilters}
+        />
+
         {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {products.map((product, index) => (
-            <ProductCard
-              key={index}
-              name={product.name}
-              description={product.description}
-              color={product.color}
-              isNew={product.isNew}
-            />
-          ))}
+        <div className="mb-8">
+          {filteredProducts.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground text-lg" data-testid="text-no-products">
+                Nenhum produto encontrado com os filtros selecionados.
+              </p>
+              <Button 
+                variant="outline" 
+                className="mt-4"
+                onClick={() => setActiveFilters({ category: null, intensity: null, features: [] })}
+                data-testid="button-clear-all-filters"
+              >
+                Limpar Filtros
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-6">
+                <p className="text-muted-foreground" data-testid="text-results-count">
+                  {filteredProducts.length} sabor{filteredProducts.length !== 1 ? 'es' : ''} encontrado{filteredProducts.length !== 1 ? 's' : ''}
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProducts.map((product, index) => (
+                  <ProductCard
+                    key={index}
+                    name={product.name}
+                    description={product.description}
+                    color={product.color}
+                    isNew={product.isNew}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Product Lineup Image */}
@@ -80,6 +210,13 @@ export default function ProductShowcase() {
             </p>
           </div>
         </div>
+
+        {/* Product Comparator Modal */}
+        <ProductComparator 
+          products={allProducts}
+          isOpen={showComparator}
+          onClose={() => setShowComparator(false)}
+        />
       </div>
     </section>
   );
