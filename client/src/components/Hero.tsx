@@ -60,8 +60,27 @@ export default function Hero() {
 
     console.log(`Switching video to section: ${currentSection}`, segment);
 
+    // Add crossfade effect
+    const videoContainer = video.parentElement;
+    if (videoContainer) {
+      videoContainer.style.transition = 'opacity 200ms ease-out';
+      videoContainer.style.opacity = '0.7';
+      
+      setTimeout(() => {
+        videoContainer.style.opacity = '1';
+      }, 200);
+    }
+
     // Set video to start of segment
     video.currentTime = segment.start;
+
+    // Start playing if not on home section (home is controlled by scroll)
+    if (currentSection !== 'home') {
+      video.play().catch(() => {
+        // Ignore autoplay restrictions
+        console.log('Autoplay blocked for section:', currentSection);
+      });
+    }
 
     // Set up looping within segment if enabled
     if (segment.loop) {
