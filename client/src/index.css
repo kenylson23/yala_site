@@ -76,6 +76,30 @@
   --chart-4: 45 75% 35%;
   --chart-5: 60 70% 30%;
 
+  /* Enhanced Color System - Gradients and Complementary Colors */
+  --gradient-cola: linear-gradient(135deg, #B91C1C 0%, #DC2626 50%, #EF4444 100%);
+  --gradient-orange: linear-gradient(135deg, #EA580C 0%, #FB923C 50%, #FDBA74 100%);
+  --gradient-lime: linear-gradient(135deg, #059669 0%, #10B981 50%, #34D399 100%);
+  --gradient-coconut: linear-gradient(135deg, #92400E 0%, #B45309 50%, #D97706 100%);
+  --gradient-lemon: linear-gradient(135deg, #EAB308 0%, #FDE047 50%, #FEF08A 100%);
+  
+  --gradient-primary: linear-gradient(135deg, #DC2626 0%, #EF4444 50%, #F87171 100%);
+  --gradient-hero: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  --gradient-card: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+  
+  /* Complementary accent colors */
+  --accent-cola: 355 60% 25%;
+  --accent-orange: 25 85% 45%;
+  --accent-lime: 160 70% 45%;
+  --accent-coconut: 30 75% 40%;
+  --accent-lemon: 50 85% 55%;
+  
+  /* Enhanced background variations */
+  --background-subtle: 220 15% 99%;
+  --background-muted: 220 10% 97%;
+  --surface-elevated: 0 0% 100%;
+  --surface-overlay: rgba(255, 255, 255, 0.95);
+
   --font-sans: Open Sans, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
@@ -194,6 +218,30 @@
   --chart-4: 45 75% 80%;
   --chart-5: 60 70% 85%;
 
+  /* Enhanced Color System - Dark Mode Gradients and Complementary Colors */
+  --gradient-cola: linear-gradient(135deg, #DC2626 0%, #EF4444 50%, #F87171 100%);
+  --gradient-orange: linear-gradient(135deg, #FB923C 0%, #FDBA74 50%, #FED7AA 100%);
+  --gradient-lime: linear-gradient(135deg, #10B981 0%, #34D399 50%, #6EE7B7 100%);
+  --gradient-coconut: linear-gradient(135deg, #B45309 0%, #D97706 50%, #F59E0B 100%);
+  --gradient-lemon: linear-gradient(135deg, #FDE047 0%, #FEF08A 50%, #FEFCE8 100%);
+  
+  --gradient-primary: linear-gradient(135deg, #EF4444 0%, #F87171 50%, #FCA5A5 100%);
+  --gradient-hero: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+  --gradient-card: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+  
+  /* Complementary accent colors - Dark Mode */
+  --accent-cola: 355 70% 35%;
+  --accent-orange: 25 90% 55%;
+  --accent-lime: 160 75% 55%;
+  --accent-coconut: 30 80% 50%;
+  --accent-lemon: 50 90% 65%;
+  
+  /* Enhanced background variations - Dark Mode */
+  --background-subtle: 220 15% 6%;
+  --background-muted: 220 15% 10%;
+  --surface-elevated: 220 15% 12%;
+  --surface-overlay: rgba(0, 0, 0, 0.85);
+
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.15);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.20);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.15), 0px 1px 2px -1px hsl(0 0% 0% / 0.20);
@@ -213,6 +261,26 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+}
+
+/* Custom animations for enhanced visual effects */
+@keyframes shine {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Additional gradient utilities */
+.gradient-text {
+  @apply bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent;
 }
 
 /**

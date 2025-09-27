@@ -5,18 +5,20 @@ interface ProductCardProps {
   name: string;
   description: string;
   color: string;
+  gradient?: string;
+  accentColor?: string;
   image?: string;
   isNew?: boolean;
 }
 
-export default function ProductCard({ name, description, color, image, isNew = false }: ProductCardProps) {
+export default function ProductCard({ name, description, color, gradient, accentColor, image, isNew = false }: ProductCardProps) {
   const handleCardClick = () => {
     console.log(`Product card clicked: ${name}`);
   };
 
   return (
     <Card 
-      className="group hover-elevate cursor-pointer transition-all duration-300 hover:scale-105"
+      className="group hover-elevate cursor-pointer transition-all duration-300"
       onClick={handleCardClick}
       data-testid={`card-product-${name.toLowerCase().replace(' ', '-')}`}
     >
@@ -24,13 +26,25 @@ export default function ProductCard({ name, description, color, image, isNew = f
         {/* Product Image */}
         <div className="relative mb-4">
           <div 
-            className="w-full h-48 rounded-md flex items-center justify-center text-white font-bold text-2xl"
-            style={{ backgroundColor: color }}
+            className="w-full h-48 rounded-md flex items-center justify-center text-white font-bold text-2xl relative overflow-hidden"
+            style={{ 
+              background: gradient || `linear-gradient(135deg, ${color} 0%, ${color}CC 100%)`,
+              boxShadow: `0 8px 32px ${accentColor || color}40`
+            }}
           >
+            {/* Subtle overlay pattern for texture */}
+            <div 
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage: `radial-gradient(circle at 30% 40%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                                 radial-gradient(circle at 70% 70%, rgba(255,255,255,0.08) 0%, transparent 50%)`
+              }}
+            />
+            
             {image ? (
-              <img src={image} alt={name} className="w-full h-full object-cover rounded-md" />
+              <img src={image} alt={name} className="relative z-10 w-full h-full object-cover rounded-md" />
             ) : (
-              <span className="text-white">YALA</span>
+              <span className="relative z-10 text-white drop-shadow-lg">YALA</span>
             )}
           </div>
           {isNew && (
@@ -63,9 +77,19 @@ export default function ProductCard({ name, description, color, image, isNew = f
         {/* Flavor Color Indicator */}
         <div className="flex items-center mt-4 gap-2">
           <div 
-            className="w-4 h-4 rounded-full border-2 border-gray-200"
-            style={{ backgroundColor: color }}
-          ></div>
+            className="w-4 h-4 rounded-full border-2 border-card-border relative"
+            style={{ 
+              background: gradient || color,
+              boxShadow: `0 2px 8px ${accentColor || color}50`
+            }}
+          >
+            <div 
+              className="absolute inset-0 rounded-full opacity-30"
+              style={{
+                backgroundImage: 'radial-gradient(circle at center, rgba(255,255,255,0.4) 0%, transparent 70%)'
+              }}
+            />
+          </div>
           <span className="text-xs text-muted-foreground">Sabor {name}</span>
         </div>
       </CardContent>

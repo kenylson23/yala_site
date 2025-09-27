@@ -14,14 +14,34 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image with Gradient Overlay */}
+      {/* Background Image with Enhanced Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <img 
           src={heroImage} 
           alt="Jovens angolanos aproveitando refrigerantes Yala"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/70 to-primary/50"></div>
+        {/* Multi-layered gradient overlay for depth */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: `
+              radial-gradient(circle at 20% 80%, rgba(220, 38, 38, 0.8) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(185, 28, 28, 0.7) 0%, transparent 50%),
+              linear-gradient(135deg, rgba(220, 38, 38, 0.75) 0%, rgba(185, 28, 28, 0.65) 100%)
+            `
+          }}
+        />
+        {/* Subtle texture overlay */}
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: `
+              radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
+              radial-gradient(circle at 75% 75%, rgba(255,255,255,0.08) 0%, transparent 50%)
+            `
+          }}
+        />
       </div>
 
       {/* Content */}
@@ -41,20 +61,30 @@ export default function Hero() {
           <Button 
             size="lg"
             variant="outline"
-            className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20 hover:text-white px-8 py-3 text-lg"
+            className="relative overflow-hidden backdrop-blur-md border-white/30 text-white px-8 py-3 text-lg font-semibold group transition-all duration-300"
+            style={{
+              background: `linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%)`,
+              boxShadow: `0 8px 32px rgba(220, 38, 38, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)`
+            }}
             onClick={handleCTAClick}
             data-testid="button-hero-cta"
           >
-            Descubra os Sabores
+            <span className="relative z-10">Descubra os Sabores</span>
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 to-white/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
           </Button>
           <Button 
             size="lg"
             variant="outline"
-            className="bg-transparent backdrop-blur-sm border-white/40 text-white hover:bg-white/10 hover:text-white px-8 py-3 text-lg"
+            className="relative overflow-hidden backdrop-blur-md border-white/20 text-white px-8 py-3 text-lg group transition-all duration-300"
+            style={{
+              background: `rgba(255, 255, 255, 0.08)`,
+              boxShadow: `0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)`
+            }}
             onClick={handleExploreClick}
             data-testid="button-hero-explore"
           >
-            Nossa História
+            <span className="relative z-10">Nossa História</span>
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 to-white/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
           </Button>
         </div>
       </div>

@@ -10,6 +10,8 @@ interface Product {
   name: string;
   description: string;
   color: string;
+  gradient: string;
+  accentColor: string;
   isNew: boolean;
   category: string;
   intensity: number;
@@ -31,7 +33,9 @@ export default function ProductShowcase() {
     {
       name: "Cola",
       description: "O sabor clássico que conquista gerações. Refrescante e vibrante com o toque especial da Yala.",
-      color: "#DC2626",
+      color: "#B91C1C",
+      gradient: "linear-gradient(135deg, #B91C1C 0%, #DC2626 50%, #EF4444 100%)",
+      accentColor: "#7F1D1D",
       isNew: false,
       category: "Clássicos",
       intensity: 4,
@@ -43,6 +47,8 @@ export default function ProductShowcase() {
       name: "Laranja", 
       description: "Explosão cítrica de sabor laranja natural. Perfeito para momentos de energia e alegria.",
       color: "#EA580C",
+      gradient: "linear-gradient(135deg, #EA580C 0%, #FB923C 50%, #FDBA74 100%)",
+      accentColor: "#C2410C",
       isNew: false,
       category: "Cítricos",
       intensity: 3,
@@ -53,7 +59,9 @@ export default function ProductShowcase() {
     {
       name: "Lima",
       description: "Refrescância tropical com sabor lima autêntico. Ideal para os dias quentes de Angola.",
-      color: "#16A34A", 
+      color: "#059669",
+      gradient: "linear-gradient(135deg, #059669 0%, #10B981 50%, #34D399 100%)",
+      accentColor: "#047857",
       isNew: true,
       category: "Tropicais",
       intensity: 3,
@@ -64,7 +72,9 @@ export default function ProductShowcase() {
     {
       name: "Coco",
       description: "Sabor tropical exótico de coco fresco. Uma experiência única e refrescante.",
-      color: "#8B4513",
+      color: "#92400E",
+      gradient: "linear-gradient(135deg, #92400E 0%, #B45309 50%, #D97706 100%)",
+      accentColor: "#78350F",
       isNew: false,
       category: "Tropicais",
       intensity: 2,
@@ -75,7 +85,9 @@ export default function ProductShowcase() {
     {
       name: "Limão",
       description: "Acidez perfeita do limão natural. Revitalizante e cheio de energia jovem.",
-      color: "#FDE047",
+      color: "#EAB308",
+      gradient: "linear-gradient(135deg, #EAB308 0%, #FDE047 50%, #FEF08A 100%)",
+      accentColor: "#CA8A04",
       isNew: false,
       category: "Cítricos",
       intensity: 4,
@@ -184,6 +196,8 @@ export default function ProductShowcase() {
                     name={product.name}
                     description={product.description}
                     color={product.color}
+                    gradient={product.gradient}
+                    accentColor={product.accentColor}
                     isNew={product.isNew}
                   />
                 ))}
