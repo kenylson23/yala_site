@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,7 +53,15 @@ export default function LabelScanner() {
     }
   });
 
-  const handleScan = (result: any) => {
+  const throttleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleScan = useCallback((result: any) => {
+    if (throttleRef.current) return; // Throttle to prevent excessive scans
+    
+    throttleRef.current = setTimeout(() => {
+      throttleRef.current = null;
+    }, 500);
+    
     if (result && Array.isArray(result) && result.length > 0) {
       const scannedCode = result[0].text || result[0].rawValue;
       setLastScanResult(scannedCode);
@@ -63,22 +71,35 @@ export default function LabelScanner() {
       // Create a scan record
       createScanMutation.mutate(scannedCode);
     }
-  };
+  }, [createScanMutation]);
 
-  const handleError = (error: unknown) => {
+  const handleError = useCallback((error: unknown) => {
     console.error('Scanner error:', error);
     setScanError('Erro ao acessar a câmera. Verifique as permissões.');
-  };
+  }, []);
 
-  const startScanning = () => {
+  const startScanning = useCallback(() => {
     setIsScanning(true);
     setScanError(null);
     setLastScanResult(null);
-  };
+  }, []);
 
-  const stopScanning = () => {
+  const stopScanning = useCallback(() => {
     setIsScanning(false);
-  };
+    if (throttleRef.current) {
+      clearTimeout(throttleRef.current);
+      throttleRef.current = null;
+    }
+  }, []);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (throttleRef.current) {
+        clearTimeout(throttleRef.current);
+      }
+    };
+  }, []);
 
   const resetScan = () => {
     setLastScanResult(null);

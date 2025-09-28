@@ -130,10 +130,13 @@ const BrandStory = memo(function BrandStory() {
                 }}
               />
               
-              <img 
+              <OptimizedImage 
                 src={yalaBottleImage}
                 alt="Yala no deserto - História da marca"
                 className="relative z-10 w-80 h-60 object-cover rounded-lg drop-shadow-2xl"
+                width={320}
+                height={240}
+                loading="lazy"
                 data-testid="img-yala-bottle"
               />
               
@@ -172,4 +175,6 @@ const BrandStory = memo(function BrandStory() {
       </div>
     </section>
   );
-}
+});
+
+export default BrandStory;

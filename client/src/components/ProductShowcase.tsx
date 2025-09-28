@@ -486,4 +486,6 @@ const ProductShowcase = memo(function ProductShowcase() {
       </div>
     </section>
   );
-}
+});
+
+export default ProductShowcase;
