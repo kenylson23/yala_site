@@ -3,16 +3,32 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Suspense, lazy } from "react";
 import Home from "@/pages/Home";
-import ARFeatures from "@/pages/ARFeatures";
 import NotFound from "@/pages/not-found";
-import SensoryExperience from "@/components/SensoryExperience";
+
+// Lazy load heavy components
+const ARFeatures = lazy(() => import("@/pages/ARFeatures"));
+const SensoryExperience = lazy(() => import("@/components/SensoryExperience"));
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home}/>
-      <Route path="/ar" component={ARFeatures}/>
+      <Route path="/ar">
+        <Suspense fallback={
+          <div className="container mx-auto px-4 py-8 max-w-4xl">
+            <div className="flex items-center justify-center min-h-[400px]">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Carregando experiências AR...</p>
+              </div>
+            </div>
+          </div>
+        }>
+          <ARFeatures />
+        </Suspense>
+      </Route>
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
@@ -24,7 +40,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className="sensory-enhanced-app">
-          <SensoryExperience />
+          <Suspense fallback={null}>
+            <SensoryExperience />
+          </Suspense>
           <Toaster />
           <Router />
         </div>

@@ -1,7 +1,9 @@
+import { memo, useCallback } from 'react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { RotateCw, BarChart3, Palette, Zap, Droplets, Snowflake } from 'lucide-react';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 
 interface ProductCardProps {
   name: string;
@@ -20,7 +22,7 @@ interface ProductCardProps {
   onOpenMixer?: () => void;
 }
 
-export default function ProductCard({ 
+const ProductCard = memo(function ProductCard({ 
   name, 
   description, 
   color, 
@@ -36,11 +38,11 @@ export default function ProductCard({
   onViewProfile,
   onOpenMixer
 }: ProductCardProps) {
-  const handleCardClick = (e: React.MouseEvent) => {
+  const handleCardClick = useCallback((e: React.MouseEvent) => {
     // Only handle click if not clicking on buttons
     if ((e.target as HTMLElement).closest('button')) return;
     console.log(`Product card clicked: ${name}`);
-  };
+  }, [name]);
 
   return (
     <Card 
@@ -70,7 +72,15 @@ export default function ProductCard({
             />
             
             {image ? (
-              <img src={image} alt={name} className="relative z-10 w-full h-full object-cover rounded-md" />
+              <OptimizedImage 
+                src={image} 
+                alt={name} 
+                className="relative z-10 w-full h-full object-cover rounded-md" 
+                width={200}
+                height={192}
+                loading="lazy"
+                data-testid={`img-product-${name.toLowerCase().replace(' ', '-')}`}
+              />
             ) : (
               <span className="relative z-10 text-white drop-shadow-lg">YALA</span>
             )}
@@ -157,7 +167,7 @@ export default function ProductCard({
             variant="outline" 
             size="sm" 
             className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
-            onClick={onView360}
+            onClick={useCallback(() => onView360?.(), [onView360])}
             data-testid={`button-360-${name.toLowerCase().replace(' ', '-')}`}
             data-cursor-color="button"
           >
@@ -169,7 +179,7 @@ export default function ProductCard({
             variant="outline" 
             size="sm" 
             className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
-            onClick={onViewProfile}
+            onClick={useCallback(() => onViewProfile?.(), [onViewProfile])}
             data-testid={`button-profile-${name.toLowerCase().replace(' ', '-')}`}
             data-cursor-color="button"
           >
@@ -181,7 +191,7 @@ export default function ProductCard({
             variant="outline" 
             size="sm" 
             className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
-            onClick={onOpenMixer}
+            onClick={useCallback(() => onOpenMixer?.(), [onOpenMixer])}
             data-testid={`button-mix-${name.toLowerCase().replace(' ', '-')}`}
             data-cursor-color="button"
           >
@@ -192,4 +202,6 @@ export default function ProductCard({
       </CardFooter>
     </Card>
   );
-}
+});
+
+export default ProductCard;

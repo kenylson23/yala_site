@@ -116,9 +116,16 @@ export default function Hero() {
           src={heroVideo} 
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
+          poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'%3E%3Crect width='100%25' height='100%25' fill='%23000'/%3E%3C/svg%3E"
           className="w-full h-full object-cover"
           style={{ willChange: 'transform' }}
+          onLoadedMetadata={() => {
+            const video = videoRef.current;
+            if (video) {
+              video.playbackRate = 1;
+            }
+          }}
         />
         {/* Light overlay for text readability */}
         <div 

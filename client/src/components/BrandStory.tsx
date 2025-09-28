@@ -1,8 +1,10 @@
+import { memo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sparkles, Users, Trophy, Zap } from 'lucide-react';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 import yalaBottleImage from '@assets/yala_deserto_brand_story.jpg';
 
-export default function BrandStory() {
+const BrandStory = memo(function BrandStory() {
   const values = [
     {
       icon: Sparkles,

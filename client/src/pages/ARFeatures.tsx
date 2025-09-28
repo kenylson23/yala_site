@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, Suspense, lazy } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Camera, Box, Scan, Sparkles, ArrowLeft } from 'lucide-react';
 import { Link } from 'wouter';
-import ARTablePlacement from '@/components/ar/ARTablePlacement';
-import ARFilters from '@/components/ar/ARFilters';
-import LabelScanner from '@/components/ar/LabelScanner';
+
+// Lazy load AR components to reduce initial bundle size
+const ARTablePlacement = lazy(() => import('@/components/ar/ARTablePlacement'));
+const ARFilters = lazy(() => import('@/components/ar/ARFilters'));
+const LabelScanner = lazy(() => import('@/components/ar/LabelScanner'));
 
 export default function ARFeatures() {
   const [activeFeature, setActiveFeature] = useState<string | null>(null);
@@ -64,7 +66,16 @@ export default function ARFeatures() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ARTablePlacement />
+              <Suspense fallback={
+                <div className="flex items-center justify-center py-12">
+                  <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
+                    <p className="text-sm text-muted-foreground">Carregando visualizador 3D...</p>
+                  </div>
+                </div>
+              }>
+                <ARTablePlacement />
+              </Suspense>
             </CardContent>
           </Card>
         </TabsContent>
@@ -81,7 +92,16 @@ export default function ARFeatures() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ARFilters />
+              <Suspense fallback={
+                <div className="flex items-center justify-center py-12">
+                  <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
+                    <p className="text-sm text-muted-foreground">Carregando filtros AR...</p>
+                  </div>
+                </div>
+              }>
+                <ARFilters />
+              </Suspense>
             </CardContent>
           </Card>
         </TabsContent>
@@ -98,7 +118,16 @@ export default function ARFeatures() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <LabelScanner />
+              <Suspense fallback={
+                <div className="flex items-center justify-center py-12">
+                  <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
+                    <p className="text-sm text-muted-foreground">Inicializando câmera...</p>
+                  </div>
+                </div>
+              }>
+                <LabelScanner />
+              </Suspense>
             </CardContent>
           </Card>
         </TabsContent>

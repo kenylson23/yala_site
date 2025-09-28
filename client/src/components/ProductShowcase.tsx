@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, memo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import ProductCard from './ProductCard';
 import ProductFilter, { type ActiveFilters } from './ProductFilter';
@@ -7,6 +7,7 @@ import Product360Preview from './Product360Preview';
 import FlavorProfileRadar from './FlavorProfileRadar';
 import MixingSimulator from './MixingSimulator';
 import { ArrowLeftRight, Play, Pause } from 'lucide-react';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 import productsImage from '@assets/yala_familia_completa_banner.jpg';
 import TestimonialsCarousel from './TestimonialsCarousel';
 
@@ -24,7 +25,7 @@ interface Product {
   features: string[];
 }
 
-export default function ProductShowcase() {
+const ProductShowcase = memo(function ProductShowcase() {
   const [showComparator, setShowComparator] = useState(false);
   const [activeFilters, setActiveFilters] = useState<ActiveFilters>({
     category: null,
