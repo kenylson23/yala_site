@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Camera, Box, Scan, Sparkles } from 'lucide-react';
+import { Camera, Box, Scan, Sparkles, ArrowLeft } from 'lucide-react';
+import { Link } from 'wouter';
 import ARTablePlacement from '@/components/ar/ARTablePlacement';
 import ARFilters from '@/components/ar/ARFilters';
 import LabelScanner from '@/components/ar/LabelScanner';
@@ -12,6 +13,20 @@ export default function ARFeatures() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
+      {/* Back to Home Button */}
+      <div className="mb-6">
+        <Link href="/">
+          <Button 
+            variant="outline" 
+            className="flex items-center gap-2"
+            data-testid="button-back-home"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Voltar à página inicial
+          </Button>
+        </Link>
+      </div>
+
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold mb-4">
           Realidade Aumentada
