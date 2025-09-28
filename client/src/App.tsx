@@ -1,6 +1,4 @@
 import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Suspense, lazy } from "react";
@@ -37,17 +35,15 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <div className="sensory-enhanced-app">
-          <Suspense fallback={null}>
-            <SensoryExperience />
-          </Suspense>
-          <Toaster />
-          <Router />
-        </div>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <TooltipProvider>
+      <div className="sensory-enhanced-app">
+        <Suspense fallback={null}>
+          <SensoryExperience />
+        </Suspense>
+        <Toaster />
+        <Router />
+      </div>
+    </TooltipProvider>
   );
 }
 
