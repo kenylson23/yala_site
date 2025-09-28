@@ -13,35 +13,35 @@ export default function Header() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-background/95 backdrop-blur-md border-b border-border/50">
+      <div className="container mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-14 sm:h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <h1 className="text-2xl font-bold text-primary" data-testid="logo-yala">
+            <h1 className="text-xl sm:text-2xl font-bold text-primary" data-testid="logo-yala">
               YALA
             </h1>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8">
             <a 
               href="#home" 
-              className="text-foreground hover:text-primary transition-colors duration-200"
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"
               data-testid="link-home"
             >
               Início
             </a>
             <a 
               href="#produtos" 
-              className="text-foreground hover:text-primary transition-colors duration-200"
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"
               data-testid="link-products"
             >
               Produtos
             </a>
             <Link 
               href="/ar"
-              className="text-foreground hover:text-primary transition-colors duration-200 flex items-center gap-1"
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors duration-200 flex items-center gap-1.5"
               data-testid="link-ar"
             >
               <Camera className="w-4 h-4" />
@@ -49,14 +49,14 @@ export default function Header() {
             </Link>
             <a 
               href="#sobre" 
-              className="text-foreground hover:text-primary transition-colors duration-200"
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"
               data-testid="link-about"
             >
               Sobre
             </a>
             <a 
               href="#contato" 
-              className="text-foreground hover:text-primary transition-colors duration-200"
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"
               data-testid="link-contact"
             >
               Contato
@@ -64,37 +64,41 @@ export default function Header() {
           </nav>
 
           {/* CTA Button & Theme Toggle */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2 xl:gap-3">
             <ThemeToggle />
             <Button 
+              size="sm"
               variant="default" 
-              className="bg-primary hover:bg-primary/90"
               data-testid="button-cta-header"
             >
               Onde Comprar
             </Button>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          {/* Tablet/Mobile Actions */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
             <Button
               variant="ghost"
               size="icon"
               onClick={toggleMenu}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
               data-testid="button-mobile-menu"
             >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>
         </div>
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden border-t border-border bg-white">
-            <div className="px-2 pt-2 pb-3 space-y-1" data-testid="mobile-navigation">
+          <div className="lg:hidden border-t border-border/50 bg-white/98 dark:bg-background/98 backdrop-blur-md">
+            <nav id="mobile-navigation" role="navigation" className="px-2 pt-3 pb-4 space-y-1" data-testid="mobile-navigation">
               <a
                 href="#home"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200"
+                className="block px-4 py-3 rounded-lg text-foreground hover:text-primary hover:bg-muted/50 transition-all duration-200 font-medium"
                 onClick={toggleMenu}
                 data-testid="mobile-link-home"
               >
@@ -102,7 +106,7 @@ export default function Header() {
               </a>
               <a
                 href="#produtos"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200"
+                className="block px-4 py-3 rounded-lg text-foreground hover:text-primary hover:bg-muted/50 transition-all duration-200 font-medium"
                 onClick={toggleMenu}
                 data-testid="mobile-link-products"
               >
@@ -110,16 +114,17 @@ export default function Header() {
               </a>
               <Link
                 href="/ar"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200 flex items-center gap-2"
+                className="block px-4 py-3 rounded-lg text-foreground hover:text-primary hover:bg-muted/50 transition-all duration-200 flex items-center gap-2 font-medium"
                 onClick={toggleMenu}
                 data-testid="mobile-link-ar"
               >
                 <Camera className="w-4 h-4" />
-                Realidade Aumentada
+                <span className="hidden sm:inline">Realidade Aumentada</span>
+                <span className="sm:hidden">AR</span>
               </Link>
               <a
                 href="#sobre"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200"
+                className="block px-4 py-3 rounded-lg text-foreground hover:text-primary hover:bg-muted/50 transition-all duration-200 font-medium"
                 onClick={toggleMenu}
                 data-testid="mobile-link-about"
               >
@@ -127,22 +132,23 @@ export default function Header() {
               </a>
               <a
                 href="#contato"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200"
+                className="block px-4 py-3 rounded-lg text-foreground hover:text-primary hover:bg-muted/50 transition-all duration-200 font-medium"
                 onClick={toggleMenu}
                 data-testid="mobile-link-contact"
               >
                 Contato
               </a>
-              <div className="px-3 py-2">
+              <div className="px-4 pt-2">
                 <Button 
                   variant="default" 
-                  className="w-full bg-primary hover:bg-primary/90"
+                  size="lg"
+                  className="w-full"
                   data-testid="button-cta-mobile"
                 >
                   Onde Comprar
                 </Button>
               </div>
-            </div>
+            </nav>
           </div>
         )}
       </div>
