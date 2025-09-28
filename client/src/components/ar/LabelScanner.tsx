@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, Scan, Package, Info, AlertTriangle, CheckCircle } from 'lucide-react';
+import MobileFallback from '@/components/ui/mobile-fallback';
 import type { LabelScan, ArProduct } from '@shared/schema';
 import { getStaticLabelScan, getStaticArProduct } from '@/lib/staticData';
 
@@ -17,6 +18,7 @@ export default function LabelScanner() {
   const [isScanning, setIsScanning] = useState(false);
   const [lastScanResult, setLastScanResult] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [cameraSupported, setCameraSupported] = useState<boolean | null>(null);
   const [scanData, setScanData] = useState<LabelScan | null>(null);
   const [productData, setProductData] = useState<ArProduct | null>(null);
   const [isScanLoading, setIsScanLoading] = useState(false);
@@ -91,14 +93,42 @@ export default function LabelScanner() {
 
   const handleError = useCallback((error: unknown) => {
     console.error('Scanner error:', error);
-    setScanError('Erro ao acessar a câmera. Verifique as permissões.');
+    
+    // Check if it's a camera permission error
+    if (error instanceof Error) {
+      if (error.name === 'NotAllowedError') {
+        setScanError('Permissão de câmera negada. Por favor, permita o acesso à câmera e tente novamente.');
+      } else if (error.name === 'NotFoundError') {
+        setScanError('Câmera não encontrada. Verifique se seu dispositivo possui câmera.');
+      } else if (error.name === 'NotSupportedError') {
+        setScanError('Câmera não suportada neste navegador. Tente usar Chrome.');
+      } else {
+        setScanError('Erro ao acessar a câmera. Verifique as permissões e tente novamente.');
+      }
+    } else {
+      setScanError('Erro desconhecido ao acessar a câmera.');
+    }
+    
+    setCameraSupported(false);
   }, []);
 
-  const startScanning = useCallback(() => {
-    setIsScanning(true);
-    setScanError(null);
-    setLastScanResult(null);
-  }, []);
+  const startScanning = useCallback(async () => {
+    try {
+      // Check camera support before starting
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setScanError('Câmera não suportada neste navegador.');
+        setCameraSupported(false);
+        return;
+      }
+      
+      setIsScanning(true);
+      setScanError(null);
+      setLastScanResult(null);
+      setCameraSupported(true);
+    } catch (error) {
+      handleError(error);
+    }
+  }, [handleError]);
 
   const stopScanning = useCallback(() => {
     setIsScanning(false);
