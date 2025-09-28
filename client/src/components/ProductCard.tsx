@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo } from 'react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,17 +46,17 @@ const ProductCard = memo(function ProductCard({
 
   return (
     <Card 
-      className="group hover-elevate cursor-pointer transition-all duration-300 product-card interactive-transition"
+      className="group hover-elevate cursor-pointer transition-all duration-300 product-card interactive-transition h-full"
       onClick={handleCardClick}
       data-testid={`card-product-${name.toLowerCase().replace(' ', '-')}`}
       data-cursor-color={name.toLowerCase()}
       data-product-name={name.toLowerCase()}
     >
-      <CardContent className="p-6">
+      <CardContent className="p-4 sm:p-6">
         {/* Product Image */}
         <div className="relative mb-4">
           <div 
-            className="w-full h-48 rounded-md flex items-center justify-center text-white font-bold text-2xl relative overflow-hidden"
+            className="w-full h-40 sm:h-48 rounded-md flex items-center justify-center text-white font-bold text-xl sm:text-2xl relative overflow-hidden"
             style={{ 
               background: gradient || `linear-gradient(135deg, ${color} 0%, ${color}CC 100%)`,
               boxShadow: `0 8px 32px ${accentColor || color}40`
@@ -99,13 +99,13 @@ const ProductCard = memo(function ProductCard({
         {/* Product Info */}
         <div className="space-y-2">
           <h3 
-            className="font-semibold text-lg text-foreground group-hover:text-primary transition-colors"
+            className="font-semibold text-base sm:text-lg text-foreground group-hover:text-primary transition-colors"
             data-testid={`text-product-name-${name.toLowerCase().replace(' ', '-')}`}
           >
             Yala {name}
           </h3>
           <p 
-            className="text-muted-foreground text-sm leading-relaxed"
+            className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2"
             data-testid={`text-product-description-${name.toLowerCase().replace(' ', '-')}`}
           >
             {description}
@@ -132,24 +132,27 @@ const ProductCard = memo(function ProductCard({
         </div>
 
         {/* Quick Stats */}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-card-border/50">
-          <div className="flex gap-3 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-card-border/50">
+          <div className="flex gap-2 sm:gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               <Zap className="w-3 h-3" />
-              {intensity}/5
+              <span className="hidden sm:inline">{intensity}/5</span>
+              <span className="sm:hidden">{intensity}</span>
             </span>
             <span className="flex items-center gap-1">
               <Droplets className="w-3 h-3" />
-              {sweetness}/5
+              <span className="hidden sm:inline">{sweetness}/5</span>
+              <span className="sm:hidden">{sweetness}</span>
             </span>
             <span className="flex items-center gap-1">
               <Snowflake className="w-3 h-3" />
-              {refreshment}/5
+              <span className="hidden sm:inline">{refreshment}/5</span>
+              <span className="sm:hidden">{refreshment}</span>
             </span>
           </div>
           <Badge 
             variant="secondary" 
-            className="text-xs px-2 py-0.5"
+            className="text-xs px-2 py-0.5 flex-shrink-0"
             style={{ 
               backgroundColor: `${accentColor || color}20`,
               color: accentColor || color 
@@ -161,41 +164,43 @@ const ProductCard = memo(function ProductCard({
       </CardContent>
 
       {/* Interactive Actions */}
-      <CardFooter className="pt-0 pb-4 px-6">
-        <div className="flex gap-2 w-full">
+      <CardFooter className="pt-0 pb-4 px-4 sm:px-6 mt-auto">
+        <div className="flex gap-1.5 sm:gap-2 w-full">
           <Button 
             variant="outline" 
             size="sm" 
-            className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
-            onClick={useCallback(() => onView360?.(), [onView360])}
+            className="flex-1 text-xs"
+            onClick={() => onView360?.()}
             data-testid={`button-360-${name.toLowerCase().replace(' ', '-')}`}
             data-cursor-color="button"
           >
-            <RotateCw className="w-3 h-3" />
-            360°
+            <RotateCw className="w-3 h-3 mr-1" />
+            <span className="hidden sm:inline">360°</span>
+            <span className="sm:hidden">360</span>
           </Button>
           
           <Button 
             variant="outline" 
             size="sm" 
-            className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
-            onClick={useCallback(() => onViewProfile?.(), [onViewProfile])}
+            className="flex-1 text-xs"
+            onClick={() => onViewProfile?.()}
             data-testid={`button-profile-${name.toLowerCase().replace(' ', '-')}`}
             data-cursor-color="button"
           >
-            <BarChart3 className="w-3 h-3" />
-            Perfil
+            <BarChart3 className="w-3 h-3 mr-1" />
+            <span className="hidden sm:inline">Perfil</span>
+            <span className="sm:hidden">Stats</span>
           </Button>
           
           <Button 
             variant="outline" 
             size="sm" 
-            className="flex-1 gap-1.5 text-xs hover:bg-muted/50"
-            onClick={useCallback(() => onOpenMixer?.(), [onOpenMixer])}
+            className="flex-1 text-xs"
+            onClick={() => onOpenMixer?.()}
             data-testid={`button-mix-${name.toLowerCase().replace(' ', '-')}`}
             data-cursor-color="button"
           >
-            <Palette className="w-3 h-3" />
+            <Palette className="w-3 h-3 mr-1" />
             Mix
           </Button>
         </div>

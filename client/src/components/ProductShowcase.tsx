@@ -213,7 +213,7 @@ const ProductShowcase = memo(function ProductShowcase() {
     <section id="produtos" className="relative overflow-hidden">
       {/* Hero Narrative Section */}
       <div 
-        className="relative min-h-[60vh] lg:min-h-[70vh] flex items-center justify-center transition-all duration-700 ease-in-out"
+        className="relative min-h-[50vh] sm:min-h-[60vh] lg:min-h-[70vh] flex items-center justify-center transition-all duration-700 ease-in-out px-3 sm:px-0"
         style={{
           background: `linear-gradient(135deg, ${currentHeroProduct.color}15 0%, ${currentHeroProduct.color}08 50%, transparent 100%), linear-gradient(135deg, ${currentHeroProduct.color}20 0%, transparent 100%)`,
         }}
@@ -249,9 +249,9 @@ const ProductShowcase = memo(function ProductShowcase() {
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div className="relative z-10 text-center px-2 sm:px-6 lg:px-8 max-w-4xl mx-auto">
           <div className={`transition-all duration-500 ${isTransitioning ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-4" data-testid="hero-title">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-3 sm:mb-4 leading-tight" data-testid="hero-title">
               <span className="text-foreground">Yala</span>{' '}
               <span 
                 className="transition-colors duration-700"
@@ -261,16 +261,16 @@ const ProductShowcase = memo(function ProductShowcase() {
               </span>
             </h1>
             
-            <p className="text-lg sm:text-xl lg:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className="text-sm sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 sm:mb-8 max-w-2xl mx-auto px-4">
               {currentHeroProduct.description}
             </p>
 
             {/* Flavor characteristics */}
-            <div className="flex flex-wrap justify-center gap-3 mb-8">
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 px-2">
               {currentHeroProduct.features.map((feature, index) => (
                 <div
                   key={index}
-                  className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-500 backdrop-blur-sm"
+                  className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-500 backdrop-blur-sm"
                   style={{
                     backgroundColor: `${currentHeroProduct.color}20`,
                     color: currentHeroProduct.color,
@@ -286,62 +286,84 @@ const ProductShowcase = memo(function ProductShowcase() {
         </div>
 
         {/* Navigation Controls */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-4">
+        <div className="absolute bottom-4 sm:bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-2 sm:gap-4">
           {/* Flavor dots */}
-          <div className="flex gap-2">
+          <div className="flex gap-1 sm:gap-2">
             {allProducts.map((product, index) => (
               <button
                 key={index}
                 onClick={() => goToHeroFlavor(index)}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                className={`p-2 sm:p-1 rounded-full transition-all duration-300 ${
                   index === currentHeroIndex 
-                    ? 'scale-125 ring-2 ring-white ring-offset-2' 
-                    : 'scale-100 opacity-60 hover:opacity-80'
+                    ? 'scale-110' 
+                    : 'scale-100 opacity-70 hover:opacity-90'
                 }`}
-                style={{
-                  backgroundColor: product.color,
-                }}
                 data-testid={`hero-nav-${index}`}
                 aria-label={`Ir para sabor ${product.name}`}
-              />
+                aria-current={index === currentHeroIndex ? 'true' : 'false'}
+              >
+                <div 
+                  className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${
+                    index === currentHeroIndex 
+                      ? 'ring-1 sm:ring-2 ring-white ring-offset-1 sm:ring-offset-2' 
+                      : ''
+                  }`}
+                  style={{
+                    backgroundColor: product.color,
+                  }}
+                />
+              </button>
             ))}
           </div>
 
           {/* Play/Pause button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={toggleAutoRotation}
-            className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20"
-            data-testid="hero-auto-rotation-toggle"
-          >
-            {isAutoRotating ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-          </Button>
+          <div className="flex">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleAutoRotation}
+              className="bg-white/10 backdrop-blur-sm border-white/20 text-white sm:hidden"
+              data-testid="hero-auto-rotation-toggle"
+            >
+              {isAutoRotating ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleAutoRotation}
+              className="bg-white/10 backdrop-blur-sm border-white/20 text-white hidden sm:flex"
+              data-testid="hero-auto-rotation-toggle-desktop"
+            >
+              {isAutoRotating ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Products Section */}
-      <div className="py-16 lg:py-24 bg-background">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="py-12 sm:py-16 lg:py-24 bg-background">
+        <div className="container mx-auto px-3 sm:px-6 lg:px-8">
           {/* Section Header */}
-          <div className="text-center mb-8">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4" data-testid="title-products">
+          <div className="text-center mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 sm:mb-4" data-testid="title-products">
               Nossos <span className="text-primary">Sabores</span>
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6" data-testid="description-products">
+            <p className="text-sm sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-4 sm:mb-6 px-4" data-testid="description-products">
               Descubra a variedade de sabores Yala. Cada um criado para momentos especiais e energia jovem.
             </p>
             
             {/* Action Buttons */}
-            <div className="flex flex-wrap gap-3 justify-center">
+            <div className="flex flex-wrap gap-2 sm:gap-3 justify-center px-4">
               <Button 
                 variant="outline" 
-                className="gap-2 border-accent text-accent"
+                size="sm"
+                className="gap-1.5 sm:gap-2 border-accent text-accent text-xs sm:text-sm"
                 onClick={handleOpenComparator}
                 data-testid="button-open-comparator"
               >
-                <ArrowLeftRight className="w-4 h-4" />
-                Comparar Sabores
+                <ArrowLeftRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Comparar Sabores</span>
+                <span className="sm:hidden">Comparar</span>
               </Button>
             </div>
           </div>
@@ -376,7 +398,7 @@ const ProductShowcase = memo(function ProductShowcase() {
                 </p>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 product-grid">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 product-grid">
                 {filteredProducts.map((product, index) => (
                   <ProductCard
                     key={index}
@@ -404,7 +426,7 @@ const ProductShowcase = memo(function ProductShowcase() {
         <TestimonialsCarousel className="mb-12" />
 
         {/* Product Lineup Image */}
-        <div className="relative rounded-lg overflow-hidden shadow-lg aspect-[21/9]">
+        <div className="relative rounded-lg overflow-hidden shadow-lg aspect-[16/9] sm:aspect-[21/9]">
           <img 
             src={productsImage}
             alt="Linha completa de produtos Yala"
@@ -412,12 +434,12 @@ const ProductShowcase = memo(function ProductShowcase() {
             data-testid="img-product-lineup"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
-          <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-6 text-white">
-            <div className="bg-black/35 backdrop-blur-sm rounded-lg px-3 py-2 sm:px-4 sm:py-3">
-              <h3 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2" data-testid="text-lineup-title">
+          <div className="absolute bottom-2 left-2 sm:bottom-6 sm:left-6 text-white">
+            <div className="bg-black/35 backdrop-blur-sm rounded-lg px-2 py-1.5 sm:px-4 sm:py-3">
+              <h3 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 sm:mb-2" data-testid="text-lineup-title">
                 Família Yala Completa
               </h3>
-              <p className="text-white/90 text-sm sm:text-base" data-testid="text-lineup-description">
+              <p className="text-white/90 text-xs sm:text-sm md:text-base" data-testid="text-lineup-description">
                 Quatro sabores únicos para cada momento do seu dia
               </p>
             </div>
