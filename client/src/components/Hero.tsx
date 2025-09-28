@@ -82,8 +82,8 @@ export default function Hero() {
       });
     }
 
-    // Set up looping within segment if enabled
-    if (segment.loop) {
+    // Set up looping within segment if enabled (but not for home section during scroll control)
+    if (segment.loop && currentSection !== 'home') {
       const handleTimeUpdate = () => {
         if (video.currentTime >= segment.end) {
           video.currentTime = segment.start;
