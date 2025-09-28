@@ -8,6 +8,7 @@ import FlavorProfileRadar from './FlavorProfileRadar';
 import MixingSimulator from './MixingSimulator';
 import { ArrowLeftRight, Play, Pause } from 'lucide-react';
 import productsImage from '@assets/yala_familia_completa_banner.jpg';
+import TestimonialsCarousel from './TestimonialsCarousel';
 
 interface Product {
   name: string;
@@ -397,6 +398,9 @@ export default function ProductShowcase() {
             </>
           )}
         </div>
+
+        {/* Testimonials Section */}
+        <TestimonialsCarousel className="mb-12" />
 
         {/* Product Lineup Image */}
         <div className="relative rounded-lg overflow-hidden shadow-lg aspect-[21/9]">
