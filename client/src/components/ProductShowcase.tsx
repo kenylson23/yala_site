@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import ProductCard from './ProductCard';
 import ProductFilter, { type ActiveFilters } from './ProductFilter';
@@ -6,7 +6,7 @@ import ProductComparator from './ProductComparator';
 import Product360Preview from './Product360Preview';
 import FlavorProfileRadar from './FlavorProfileRadar';
 import MixingSimulator from './MixingSimulator';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Play, Pause } from 'lucide-react';
 import productsImage from '@assets/yala_familia_completa_banner.jpg';
 
 interface Product {
@@ -37,6 +37,12 @@ export default function ProductShowcase() {
   const [showFlavorProfile, setShowFlavorProfile] = useState(false);
   const [selectedProductProfile, setSelectedProductProfile] = useState<Product | null>(null);
   const [showMixingSimulator, setShowMixingSimulator] = useState(false);
+
+  // Hero Narrative Rotation state
+  const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+  const [isAutoRotating, setIsAutoRotating] = useState(true);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const manualTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const allProducts: Product[] = [
     {
@@ -93,6 +99,65 @@ export default function ProductShowcase() {
     }
   ];
 
+  // Hero rotation effect with proper cleanup
+  useEffect(() => {
+    if (!isAutoRotating) return;
+
+    let intervalId: NodeJS.Timeout;
+    let timeoutId: NodeJS.Timeout;
+
+    const startRotation = () => {
+      intervalId = setInterval(() => {
+        setIsTransitioning(true);
+        timeoutId = setTimeout(() => {
+          setCurrentHeroIndex((prev) => (prev + 1) % allProducts.length);
+          setIsTransitioning(false);
+        }, 300); // Half of transition duration
+      }, 4000); // Change every 4 seconds
+    };
+
+    startRotation();
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [isAutoRotating, allProducts.length]);
+
+  // Get current hero product
+  const currentHeroProduct = allProducts[currentHeroIndex];
+
+  // Toggle auto rotation
+  const toggleAutoRotation = () => {
+    setIsAutoRotating(!isAutoRotating);
+  };
+
+  // Manual hero navigation with cleanup
+  const goToHeroFlavor = (index: number) => {
+    if (index === currentHeroIndex) return;
+    
+    // Clear any existing manual timeout
+    if (manualTimeoutRef.current) {
+      clearTimeout(manualTimeoutRef.current);
+    }
+
+    setIsTransitioning(true);
+    manualTimeoutRef.current = setTimeout(() => {
+      setCurrentHeroIndex(index);
+      setIsTransitioning(false);
+      manualTimeoutRef.current = null;
+    }, 300);
+  };
+
+  // Cleanup effect for manual timeouts
+  useEffect(() => {
+    return () => {
+      if (manualTimeoutRef.current) {
+        clearTimeout(manualTimeoutRef.current);
+      }
+    };
+  }, []);
+
   // Filter products based on active filters
   const filteredProducts = useMemo(() => {
     return allProducts.filter(product => {
@@ -143,30 +208,141 @@ export default function ProductShowcase() {
   };
 
   return (
-    <section id="produtos" className="py-16 lg:py-24 bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-8">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4" data-testid="title-products">
-            Nossos <span className="text-primary">Sabores</span>
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6" data-testid="description-products">
-            Descubra a variedade de sabores Yala. Cada um criado para momentos especiais e energia jovem.
-          </p>
-          
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Button 
-              variant="outline" 
-              className="gap-2 border-accent text-accent"
-              onClick={handleOpenComparator}
-              data-testid="button-open-comparator"
-            >
-              <ArrowLeftRight className="w-4 h-4" />
-              Comparar Sabores
-            </Button>
+    <section id="produtos" className="relative overflow-hidden">
+      {/* Hero Narrative Section */}
+      <div 
+        className="relative min-h-[60vh] lg:min-h-[70vh] flex items-center justify-center transition-all duration-700 ease-in-out"
+        style={{
+          background: `linear-gradient(135deg, ${currentHeroProduct.color}15 0%, ${currentHeroProduct.color}08 50%, transparent 100%), linear-gradient(135deg, ${currentHeroProduct.color}20 0%, transparent 100%)`,
+        }}
+        data-testid="hero-narrative"
+      >
+        {/* Background gradient overlay */}
+        <div 
+          className="absolute inset-0 opacity-20 transition-opacity duration-700"
+          style={{
+            background: currentHeroProduct.gradient,
+          }}
+        />
+        
+        {/* Animated background elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={i}
+              className={`absolute rounded-full opacity-10 animate-pulse transition-all duration-700 ${
+                isTransitioning ? 'scale-0' : 'scale-100'
+              }`}
+              style={{
+                backgroundColor: currentHeroProduct.color,
+                width: `${Math.random() * 100 + 50}px`,
+                height: `${Math.random() * 100 + 50}px`,
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${i * 0.5}s`,
+                animationDuration: `${3 + Math.random() * 2}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Hero Content */}
+        <div className="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+          <div className={`transition-all duration-500 ${isTransitioning ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-4" data-testid="hero-title">
+              <span className="text-foreground">Yala</span>{' '}
+              <span 
+                className="transition-colors duration-700"
+                style={{ color: currentHeroProduct.color }}
+              >
+                {currentHeroProduct.name}
+              </span>
+            </h1>
+            
+            <p className="text-lg sm:text-xl lg:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+              {currentHeroProduct.description}
+            </p>
+
+            {/* Flavor characteristics */}
+            <div className="flex flex-wrap justify-center gap-3 mb-8">
+              {currentHeroProduct.features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-500 backdrop-blur-sm"
+                  style={{
+                    backgroundColor: `${currentHeroProduct.color}20`,
+                    color: currentHeroProduct.color,
+                    border: `1px solid ${currentHeroProduct.color}30`,
+                  }}
+                  data-testid={`hero-feature-${index}`}
+                >
+                  {feature}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+
+        {/* Navigation Controls */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-4">
+          {/* Flavor dots */}
+          <div className="flex gap-2">
+            {allProducts.map((product, index) => (
+              <button
+                key={index}
+                onClick={() => goToHeroFlavor(index)}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                  index === currentHeroIndex 
+                    ? 'scale-125 ring-2 ring-white ring-offset-2' 
+                    : 'scale-100 opacity-60 hover:opacity-80'
+                }`}
+                style={{
+                  backgroundColor: product.color,
+                }}
+                data-testid={`hero-nav-${index}`}
+                aria-label={`Ir para sabor ${product.name}`}
+              />
+            ))}
+          </div>
+
+          {/* Play/Pause button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleAutoRotation}
+            className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20"
+            data-testid="hero-auto-rotation-toggle"
+          >
+            {isAutoRotating ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+          </Button>
+        </div>
+      </div>
+
+      {/* Products Section */}
+      <div className="py-16 lg:py-24 bg-background">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-center mb-8">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4" data-testid="title-products">
+              Nossos <span className="text-primary">Sabores</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6" data-testid="description-products">
+              Descubra a variedade de sabores Yala. Cada um criado para momentos especiais e energia jovem.
+            </p>
+            
+            {/* Action Buttons */}
+            <div className="flex flex-wrap gap-3 justify-center">
+              <Button 
+                variant="outline" 
+                className="gap-2 border-accent text-accent"
+                onClick={handleOpenComparator}
+                data-testid="button-open-comparator"
+              >
+                <ArrowLeftRight className="w-4 h-4" />
+                Comparar Sabores
+              </Button>
+            </div>
+          </div>
 
         {/* Product Filters */}
         <ProductFilter 
@@ -301,6 +477,7 @@ export default function ProductShowcase() {
           isOpen={showMixingSimulator}
           onClose={() => setShowMixingSimulator(false)}
         />
+        </div>
       </div>
     </section>
   );
