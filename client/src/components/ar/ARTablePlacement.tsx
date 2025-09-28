@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Smartphone, AlertTriangle } from 'lucide-react';
+import MobileFallback from '@/components/ui/mobile-fallback';
 import type { ArProduct } from '@shared/schema';
 import { getStaticArProducts } from '@/lib/staticData';
 
@@ -87,13 +88,34 @@ export default function ARTablePlacement() {
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [isARActive, setIsARActive] = useState(false);
 
-  // Check WebXR AR support
+  // Check WebXR AR support with better mobile detection
   useEffect(() => {
-    if ('xr' in navigator && navigator.xr) {
-      navigator.xr.isSessionSupported('immersive-ar').then(setIsARSupported);
-    } else {
-      setIsARSupported(false);
-    }
+    const checkARSupport = async () => {
+      try {
+        // Check if WebXR is available
+        if (!('xr' in navigator) || !navigator.xr) {
+          setIsARSupported(false);
+          return;
+        }
+
+        // Check if we're on a mobile device
+        const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        
+        if (!isMobile) {
+          setIsARSupported(false);
+          return;
+        }
+
+        // Check WebXR AR session support
+        const supported = await navigator.xr.isSessionSupported('immersive-ar');
+        setIsARSupported(supported);
+      } catch (error) {
+        console.error('Error checking AR support:', error);
+        setIsARSupported(false);
+      }
+    };
+    
+    checkARSupport();
   }, []);
 
   const [products, setProducts] = useState<ArProduct[]>([]);
@@ -137,13 +159,12 @@ export default function ARTablePlacement() {
 
   if (isARSupported === false) {
     return (
-      <Alert>
-        <AlertTriangle className="h-4 w-4" />
-        <AlertDescription>
-          Realidade Aumentada não é suportada neste dispositivo ou navegador. 
-          Use um smartphone com Android e Chrome para a melhor experiência.
-        </AlertDescription>
-      </Alert>
+      <MobileFallback
+        title="AR não disponível"
+        description="Realidade Aumentada não é suportada neste dispositivo ou navegador."
+        onRetry={() => window.location.reload()}
+        showBrowserHelp={true}
+      />
     );
   }
 

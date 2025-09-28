@@ -44,7 +44,7 @@ const ProductShowcase = memo(function ProductShowcase() {
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
   const [isAutoRotating, setIsAutoRotating] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const manualTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const manualTimeoutRef = useRef<number | null>(null);
 
   const allProducts: Product[] = [
     {
@@ -105,13 +105,13 @@ const ProductShowcase = memo(function ProductShowcase() {
   useEffect(() => {
     if (!isAutoRotating) return;
 
-    let intervalId: NodeJS.Timeout;
-    let timeoutId: NodeJS.Timeout;
+    let intervalId: number;
+    let timeoutId: number;
 
     const startRotation = () => {
-      intervalId = setInterval(() => {
+      intervalId = window.setInterval(() => {
         setIsTransitioning(true);
-        timeoutId = setTimeout(() => {
+        timeoutId = window.setTimeout(() => {
           setCurrentHeroIndex((prev) => (prev + 1) % allProducts.length);
           setIsTransitioning(false);
         }, 300); // Half of transition duration
@@ -121,8 +121,8 @@ const ProductShowcase = memo(function ProductShowcase() {
     startRotation();
 
     return () => {
-      if (intervalId) clearInterval(intervalId);
-      if (timeoutId) clearTimeout(timeoutId);
+      if (intervalId) window.clearInterval(intervalId);
+      if (timeoutId) window.clearTimeout(timeoutId);
     };
   }, [isAutoRotating, allProducts.length]);
 
@@ -144,7 +144,7 @@ const ProductShowcase = memo(function ProductShowcase() {
     }
 
     setIsTransitioning(true);
-    manualTimeoutRef.current = setTimeout(() => {
+    manualTimeoutRef.current = window.setTimeout(() => {
       setCurrentHeroIndex(index);
       setIsTransitioning(false);
       manualTimeoutRef.current = null;
@@ -155,7 +155,7 @@ const ProductShowcase = memo(function ProductShowcase() {
   useEffect(() => {
     return () => {
       if (manualTimeoutRef.current) {
-        clearTimeout(manualTimeoutRef.current);
+        window.clearTimeout(manualTimeoutRef.current);
       }
     };
   }, []);

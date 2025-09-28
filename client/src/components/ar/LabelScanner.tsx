@@ -69,12 +69,12 @@ export default function LabelScanner() {
     }
   };
 
-  const throttleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const throttleRef = useRef<number | null>(null);
 
   const handleScan = useCallback((result: any) => {
     if (throttleRef.current) return; // Throttle to prevent excessive scans
     
-    throttleRef.current = setTimeout(() => {
+    throttleRef.current = window.setTimeout(() => {
       throttleRef.current = null;
     }, 500);
     
@@ -103,7 +103,7 @@ export default function LabelScanner() {
   const stopScanning = useCallback(() => {
     setIsScanning(false);
     if (throttleRef.current) {
-      clearTimeout(throttleRef.current);
+      window.clearTimeout(throttleRef.current);
       throttleRef.current = null;
     }
   }, []);
@@ -112,7 +112,7 @@ export default function LabelScanner() {
   useEffect(() => {
     return () => {
       if (throttleRef.current) {
-        clearTimeout(throttleRef.current);
+        window.clearTimeout(throttleRef.current);
       }
     };
   }, []);
@@ -242,7 +242,7 @@ export default function LabelScanner() {
                           <pre className="whitespace-pre-wrap">
                             {typeof scanData.additionalInfo === 'object' && scanData.additionalInfo !== null
                               ? JSON.stringify(scanData.additionalInfo, null, 2)
-                              : (scanData.additionalInfo || 'Nenhuma informação adicional')
+                              : String(scanData.additionalInfo || 'Nenhuma informação adicional')
                             }
                           </pre>
                         </div>
