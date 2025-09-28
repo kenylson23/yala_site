@@ -4,10 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Suspense, lazy } from "react";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/not-found";
+import SensoryExperience from "@/components/SensoryExperience";
 
-// Lazy load heavy components
+// Lazy load heavy components  
 const ARFeatures = lazy(() => import("@/pages/ARFeatures"));
-const SensoryExperience = lazy(() => import("@/components/SensoryExperience"));
 
 function Router() {
   return (
@@ -37,9 +37,7 @@ function App() {
   return (
     <TooltipProvider>
       <div className="sensory-enhanced-app">
-        <Suspense fallback={null}>
-          <SensoryExperience />
-        </Suspense>
+        <SensoryExperience />
         <Toaster />
         <Router />
       </div>
