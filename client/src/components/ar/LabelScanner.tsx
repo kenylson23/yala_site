@@ -1,0 +1,300 @@
+import { useState } from 'react';
+import { Scanner } from '@yudiel/react-qr-scanner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
+import { Loader2, Scan, Package, Info, AlertTriangle, CheckCircle } from 'lucide-react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import type { LabelScan, ArProduct } from '@shared/schema';
+
+interface ScanResult {
+  text: string;
+}
+
+export default function LabelScanner() {
+  const [isScanning, setIsScanning] = useState(false);
+  const [lastScanResult, setLastScanResult] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
+
+  // Fetch scan result details by QR code
+  const { data: scanData, isLoading: isScanLoading } = useQuery<LabelScan | null>({
+    queryKey: ['/api/label-scans', lastScanResult],
+    queryFn: async () => {
+      if (!lastScanResult) return null;
+      const response = await fetch(`/api/label-scans/${lastScanResult}`);
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error('Failed to fetch scan data');
+      return response.json();
+    },
+    enabled: !!lastScanResult,
+  });
+
+  // Fetch associated product if available
+  const { data: productData } = useQuery<ArProduct | null>({
+    queryKey: ['/api/ar-products', scanData?.productId],
+    enabled: !!scanData?.productId,
+  });
+
+  // Create new scan record
+  const createScanMutation = useMutation({
+    mutationFn: async (scanCode: string) => {
+      const response = await fetch('/api/label-scans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qrCode: scanCode, productName: 'Produto Escaneado' })
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/label-scans'] });
+    }
+  });
+
+  const handleScan = (result: any) => {
+    if (result && Array.isArray(result) && result.length > 0) {
+      const scannedCode = result[0].text || result[0].rawValue;
+      setLastScanResult(scannedCode);
+      setIsScanning(false);
+      setScanError(null);
+      
+      // Create a scan record
+      createScanMutation.mutate(scannedCode);
+    }
+  };
+
+  const handleError = (error: unknown) => {
+    console.error('Scanner error:', error);
+    setScanError('Erro ao acessar a câmera. Verifique as permissões.');
+  };
+
+  const startScanning = () => {
+    setIsScanning(true);
+    setScanError(null);
+    setLastScanResult(null);
+  };
+
+  const stopScanning = () => {
+    setIsScanning(false);
+  };
+
+  const resetScan = () => {
+    setLastScanResult(null);
+    setScanError(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Scanner Controls */}
+      <div className="flex flex-col items-center space-y-4">
+        {!isScanning ? (
+          <Button
+            onClick={startScanning}
+            size="lg"
+            className="w-full max-w-md"
+            data-testid="button-start-scanner"
+          >
+            <Scan className="w-5 h-5 mr-2" />
+            Iniciar Scanner
+          </Button>
+        ) : (
+          <Button
+            onClick={stopScanning}
+            variant="outline"
+            size="lg"
+            className="w-full max-w-md"
+            data-testid="button-stop-scanner"
+          >
+            Parar Scanner
+          </Button>
+        )}
+      </div>
+
+      {/* Scanner Interface */}
+      {isScanning && (
+        <div className="w-full max-w-md mx-auto">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-center">Aponte a câmera para o código</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="relative">
+                <Scanner
+                  onScan={handleScan}
+                  onError={handleError}
+                  constraints={{
+                    facingMode: 'environment' // Use back camera
+                  }}
+                  formats={['qr_code', 'code_128', 'ean_13', 'ean_8']}
+                  data-testid="qr-scanner"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Error Display */}
+      {scanError && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{scanError}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Scan Results */}
+      {lastScanResult && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-green-500" />
+              Código Escaneado
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Raw scan result */}
+            <div>
+              <h4 className="font-medium mb-2">Código:</h4>
+              <Badge variant="outline" className="font-mono">
+                {lastScanResult}
+              </Badge>
+            </div>
+
+            <Separator />
+
+            {/* Loading scan details */}
+            {isScanLoading && (
+              <div className="flex items-center justify-center py-4">
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                <span className="text-sm">Buscando informações do produto...</span>
+              </div>
+            )}
+
+            {/* Product Information */}
+            {scanData && (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <Package className="w-4 h-4" />
+                    Informações do Produto
+                  </h4>
+                  
+                  <div className="space-y-2">
+                    <div>
+                      <span className="text-sm font-medium">Nome:</span>
+                      <p className="text-sm text-muted-foreground" data-testid="product-name">
+                        {scanData.productName}
+                      </p>
+                    </div>
+
+                    {scanData.description && (
+                      <div>
+                        <span className="text-sm font-medium">Descrição:</span>
+                        <p className="text-sm text-muted-foreground">
+                          {scanData.description}
+                        </p>
+                      </div>
+                    )}
+
+                    {scanData.additionalInfo && (
+                      <div>
+                        <span className="text-sm font-medium">Informações Extras:</span>
+                        <div className="text-sm text-muted-foreground bg-muted p-2 rounded">
+                          <pre className="whitespace-pre-wrap">
+                            {scanData.additionalInfo 
+                              ? (typeof scanData.additionalInfo === 'object' 
+                                  ? JSON.stringify(scanData.additionalInfo, null, 2)
+                                  : String(scanData.additionalInfo))
+                              : 'Nenhuma informação adicional'
+                            }
+                          </pre>
+                        </div>
+                      </div>
+                    )}
+
+                    {scanData.imageUrl && (
+                      <div>
+                        <span className="text-sm font-medium">Imagem:</span>
+                        <img 
+                          src={scanData.imageUrl} 
+                          alt={scanData.productName}
+                          className="w-full max-w-xs h-auto rounded-md mt-2"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Associated AR Product */}
+                {productData && (
+                  <>
+                    <Separator />
+                    <div>
+                      <h4 className="font-medium mb-2 flex items-center gap-2">
+                        <Info className="w-4 h-4" />
+                        Visualizar em AR
+                      </h4>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Este produto está disponível para visualização em AR!
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          // Navigate to AR placement with this product
+                          window.location.hash = `#placement?product=${productData.id}`;
+                        }}
+                        data-testid="button-view-ar"
+                      >
+                        Ver na Mesa (AR)
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* No product found */}
+            {!isScanLoading && !scanData && lastScanResult && (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  <strong>Código Reconhecido:</strong> {lastScanResult}<br/>
+                  Nenhuma informação adicional foi encontrada no banco de dados. 
+                  Este código foi registrado para análise futura.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Reset button */}
+            <div className="pt-4">
+              <Button 
+                onClick={resetScan} 
+                variant="outline" 
+                size="sm"
+                data-testid="button-reset-scan"
+              >
+                Escanear Novamente
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Instructions */}
+      <div className="bg-muted p-4 rounded-lg">
+        <h4 className="font-medium mb-2">Como usar:</h4>
+        <ol className="text-sm space-y-1 list-decimal list-inside text-muted-foreground">
+          <li>Toque em "Iniciar Scanner" para ativar a câmera</li>
+          <li>Permita o acesso à câmera quando solicitado</li>
+          <li>Aponte a câmera para um código QR ou código de barras</li>
+          <li>O código será lido automaticamente</li>
+          <li>Visualize as informações do produto encontradas</li>
+          <li>Se disponível, visualize o produto em AR</li>
+        </ol>
+      </div>
+    </div>
+  );
+}
