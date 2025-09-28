@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Camera } from 'lucide-react';
+import { Link } from 'wouter';
 import ThemeToggle from './ThemeToggle';
 
 export default function Header() {
@@ -38,6 +39,14 @@ export default function Header() {
             >
               Produtos
             </a>
+            <Link 
+              href="/ar"
+              className="text-foreground hover:text-primary transition-colors duration-200 flex items-center gap-1"
+              data-testid="link-ar"
+            >
+              <Camera className="w-4 h-4" />
+              AR
+            </Link>
             <a 
               href="#sobre" 
               className="text-foreground hover:text-primary transition-colors duration-200"
@@ -99,6 +108,15 @@ export default function Header() {
               >
                 Produtos
               </a>
+              <Link
+                href="/ar"
+                className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200 flex items-center gap-2"
+                onClick={toggleMenu}
+                data-testid="mobile-link-ar"
+              >
+                <Camera className="w-4 h-4" />
+                Realidade Aumentada
+              </Link>
               <a
                 href="#sobre"
                 className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200"
