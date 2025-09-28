@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import heroVideo from '@assets/PixVerse_V5_Image_Text_360P_Smooth_camera_zoom (1)_1758977067658.mp4';
+import heroVideo from '@assets/hero-video.mp4';
 import { useScrollVideo } from '@/hooks/useScrollVideo';
 
 export default function Hero() {
@@ -116,18 +116,27 @@ export default function Hero() {
           src={heroVideo} 
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
           poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'%3E%3Crect width='100%25' height='100%25' fill='%23000'/%3E%3C/svg%3E"
           className="w-full h-full object-cover pointer-events-none"
           style={{ willChange: 'transform' }}
           aria-hidden="true"
           role="presentation"
           tabIndex={-1}
-          onLoadedMetadata={() => {
+          onLoadedData={() => {
             const video = videoRef.current;
             if (video) {
               video.playbackRate = 1;
+              // Pre-load video for smoother playback
+              video.currentTime = 0;
             }
+          }}
+          onCanPlayThrough={() => {
+            // Video is fully loaded and ready to play
+            console.log('Video ready for playback');
+          }}
+          onError={(e) => {
+            console.error('Video loading error:', e);
           }}
         />
         {/* Light overlay for text readability */}
