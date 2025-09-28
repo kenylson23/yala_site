@@ -6,6 +6,7 @@ import {
   HelpCircle, FileText, Shield, Leaf
 } from 'lucide-react';
 import { Link } from 'wouter';
+import yalaLogo from '@assets/yala-logo.jpg';
 
 export default function Footer() {
   const handleSocialClick = (platform: string) => {
@@ -26,9 +27,13 @@ export default function Footer() {
           {/* Column 1: Navegação & Marca */}
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4" data-testid="footer-brand">
-                YALA
-              </h2>
+              <div className="mb-3 sm:mb-4" data-testid="footer-brand">
+                <img 
+                  src={yalaLogo} 
+                  alt="YALA - O sabor que manda na banda" 
+                  className="h-12 sm:h-16 w-auto object-contain"
+                />
+              </div>
               <p className="text-gray-300 text-xs sm:text-sm mb-4 sm:mb-6">
                 O sabor que manda na banda! Refrigerante 100% angolano com sabores únicos.
               </p>

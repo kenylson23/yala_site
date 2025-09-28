@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Menu, X, Camera } from 'lucide-react';
 import { Link } from 'wouter';
 import ThemeToggle from './ThemeToggle';
+import yalaLogo from '@assets/yala-logo.jpg';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -18,9 +19,13 @@ export default function Header() {
         <div className="flex items-center justify-between gap-2 h-14 sm:h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-primary" data-testid="logo-yala">
-              YALA
-            </h1>
+            <a href="#home" className="block" data-testid="logo-yala">
+              <img 
+                src={yalaLogo} 
+                alt="YALA - O sabor que manda na banda" 
+                className="h-8 sm:h-10 w-auto object-contain"
+              />
+            </a>
           </div>
 
           {/* Desktop Navigation */}
