@@ -7,8 +7,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Smartphone, AlertTriangle } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
 import type { ArProduct } from '@shared/schema';
+import { getStaticArProducts } from '@/lib/staticData';
 
 // Simple 3D product component
 function Product3D({ product, position }: { product: ArProduct; position: [number, number, number] }) {
@@ -96,10 +96,24 @@ export default function ARTablePlacement() {
     }
   }, []);
 
-  // Fetch available AR products
-  const { data: products, isLoading } = useQuery<ArProduct[]>({
-    queryKey: ['/api/ar-products'],
-  });
+  const [products, setProducts] = useState<ArProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load static AR products data
+  useEffect(() => {
+    const loadProducts = async () => {
+      setIsLoading(true);
+      try {
+        const productsData = await getStaticArProducts();
+        setProducts(productsData);
+      } catch (error) {
+        console.error('Failed to load AR products:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadProducts();
+  }, []);
 
   const selectedProduct = products?.find(p => p.id === selectedProductId) || null;
 

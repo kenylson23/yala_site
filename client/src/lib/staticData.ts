@@ -32,7 +32,7 @@ export const staticLabelScans: LabelScan[] = labelScansData.map(scan => ({
   imageUrl: scan.imageUrl || null
 }));
 
-export const staticContacts: Contact[] = contactsData.map(contact => ({
+export const staticContacts: Contact[] = contactsData.map((contact: any) => ({
   ...contact,
   createdAt: new Date(contact.createdAt)
 }));

@@ -6,9 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, Scan, Package, Info, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { apiRequest, queryClient } from '@/lib/queryClient';
 import type { LabelScan, ArProduct } from '@shared/schema';
+import { getStaticLabelScan, getStaticArProduct } from '@/lib/staticData';
 
 interface ScanResult {
   text: string;
@@ -18,40 +17,57 @@ export default function LabelScanner() {
   const [isScanning, setIsScanning] = useState(false);
   const [lastScanResult, setLastScanResult] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [scanData, setScanData] = useState<LabelScan | null>(null);
+  const [productData, setProductData] = useState<ArProduct | null>(null);
+  const [isScanLoading, setIsScanLoading] = useState(false);
+  const [isCreatingRecord, setIsCreatingRecord] = useState(false);
 
-  // Fetch scan result details by QR code
-  const { data: scanData, isLoading: isScanLoading } = useQuery<LabelScan | null>({
-    queryKey: ['/api/label-scans', lastScanResult],
-    queryFn: async () => {
-      if (!lastScanResult) return null;
-      const response = await fetch(`/api/label-scans/${lastScanResult}`);
-      if (response.status === 404) return null;
-      if (!response.ok) throw new Error('Failed to fetch scan data');
-      return response.json();
-    },
-    enabled: !!lastScanResult,
-  });
+  // Load scan data when lastScanResult changes
+  useEffect(() => {
+    const loadScanData = async () => {
+      if (!lastScanResult) {
+        setScanData(null);
+        setProductData(null);
+        return;
+      }
 
-  // Fetch associated product if available
-  const { data: productData } = useQuery<ArProduct | null>({
-    queryKey: ['/api/ar-products', scanData?.productId],
-    enabled: !!scanData?.productId,
-  });
+      setIsScanLoading(true);
+      try {
+        const scan = await getStaticLabelScan(lastScanResult);
+        setScanData(scan);
 
-  // Create new scan record
-  const createScanMutation = useMutation({
-    mutationFn: async (scanCode: string) => {
-      const response = await fetch('/api/label-scans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ qrCode: scanCode, productName: 'Produto Escaneado' })
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/label-scans'] });
+        // Load associated product if available
+        if (scan?.productId) {
+          const product = await getStaticArProduct(scan.productId);
+          setProductData(product);
+        } else {
+          setProductData(null);
+        }
+      } catch (error) {
+        console.error('Failed to load scan data:', error);
+        setScanData(null);
+        setProductData(null);
+      } finally {
+        setIsScanLoading(false);
+      }
+    };
+
+    loadScanData();
+  }, [lastScanResult]);
+
+  // Static simulation of creating scan record
+  const createScanRecord = async (scanCode: string) => {
+    setIsCreatingRecord(true);
+    try {
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      console.log('Scan record created (static mode):', { qrCode: scanCode, productName: 'Produto Escaneado' });
+    } catch (error) {
+      console.error('Failed to create scan record:', error);
+    } finally {
+      setIsCreatingRecord(false);
     }
-  });
+  };
 
   const throttleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -68,10 +84,10 @@ export default function LabelScanner() {
       setIsScanning(false);
       setScanError(null);
       
-      // Create a scan record
-      createScanMutation.mutate(scannedCode);
+      // Create a scan record (static mode)
+      createScanRecord(scannedCode);
     }
-  }, [createScanMutation]);
+  }, [createScanRecord]);
 
   const handleError = useCallback((error: unknown) => {
     console.error('Scanner error:', error);
@@ -224,12 +240,12 @@ export default function LabelScanner() {
                         <span className="text-sm font-medium">Informações Extras:</span>
                         <div className="text-sm text-muted-foreground bg-muted p-2 rounded">
                           <pre className="whitespace-pre-wrap">
-                            {(() => {
-                              if (!scanData.additionalInfo) return 'Nenhuma informação adicional';
-                              return typeof scanData.additionalInfo === 'object' 
+                            {!scanData.additionalInfo 
+                              ? 'Nenhuma informação adicional'
+                              : typeof scanData.additionalInfo === 'object' 
                                 ? JSON.stringify(scanData.additionalInfo, null, 2)
-                                : String(scanData.additionalInfo);
-                            })()}
+                                : String(scanData.additionalInfo)
+                            }
                           </pre>
                         </div>
                       </div>

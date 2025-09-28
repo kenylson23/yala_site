@@ -1,21 +1,34 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Camera, Download, Share2, AlertTriangle } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
 import type { ArFilter } from '@shared/schema';
+import { getStaticArFilters } from '@/lib/staticData';
 
 export default function ARFilters() {
   const [selectedFilterId, setSelectedFilterId] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [filters, setFilters] = useState<ArFilter[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch available AR filters
-  const { data: filters, isLoading } = useQuery<ArFilter[]>({
-    queryKey: ['/api/ar-filters'],
-  });
+  // Load static AR filters data
+  useEffect(() => {
+    const loadFilters = async () => {
+      setIsLoading(true);
+      try {
+        const filtersData = await getStaticArFilters();
+        setFilters(filtersData);
+      } catch (error) {
+        console.error('Failed to load AR filters:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadFilters();
+  }, []);
 
   const selectedFilter = filters?.find(f => f.id === selectedFilterId) || null;
 
