@@ -203,12 +203,12 @@ export default function LabelScanner() {
                         <span className="text-sm font-medium">Informações Extras:</span>
                         <div className="text-sm text-muted-foreground bg-muted p-2 rounded">
                           <pre className="whitespace-pre-wrap">
-                            {scanData.additionalInfo 
-                              ? (typeof scanData.additionalInfo === 'object' 
-                                  ? JSON.stringify(scanData.additionalInfo, null, 2)
-                                  : String(scanData.additionalInfo))
-                              : 'Nenhuma informação adicional'
-                            }
+                            {(() => {
+                              if (!scanData.additionalInfo) return 'Nenhuma informação adicional';
+                              return typeof scanData.additionalInfo === 'object' 
+                                ? JSON.stringify(scanData.additionalInfo, null, 2)
+                                : String(scanData.additionalInfo);
+                            })()}
                           </pre>
                         </div>
                       </div>
