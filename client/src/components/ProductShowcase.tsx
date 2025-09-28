@@ -38,7 +38,6 @@ export default function ProductShowcase() {
   const [selectedProductProfile, setSelectedProductProfile] = useState<Product | null>(null);
   const [showMixingSimulator, setShowMixingSimulator] = useState(false);
 
-  // todo: remove mock data
   const allProducts: Product[] = [
     {
       name: "Cola",
@@ -67,43 +66,30 @@ export default function ProductShowcase() {
       features: ["Natural", "Vitaminas", "Doce"]
     },
     {
-      name: "Lima",
-      description: "Refrescância tropical com sabor lima autêntico. Ideal para os dias quentes de Angola.",
+      name: "Lima-Limão",
+      description: "Combinação perfeita de lima e limão em harmonia cítrica. Refrescância intensa e sabor equilibrado.",
       color: "#059669",
       gradient: "linear-gradient(135deg, #059669 0%, #10B981 50%, #34D399 100%)",
       accentColor: "#047857",
       isNew: true,
-      category: "Tropicais",
-      intensity: 3,
+      category: "Cítricos",
+      intensity: 4,
       sweetness: 2,
       refreshment: 5,
-      features: ["Refrescante", "Natural"]
+      features: ["Refrescante", "Natural", "Cítrico"]
     },
     {
-      name: "Coco",
-      description: "Sabor tropical exótico de coco fresco. Uma experiência única e refrescante.",
+      name: "Piña-Colada",
+      description: "Sabor tropical exótico de coco e abacaxi. Uma experiência paradisíaca em cada gole.",
       color: "#92400E",
       gradient: "linear-gradient(135deg, #92400E 0%, #B45309 50%, #D97706 100%)",
       accentColor: "#78350F",
       isNew: false,
       category: "Tropicais",
       intensity: 2,
-      sweetness: 3,
+      sweetness: 4,
       refreshment: 4,
-      features: ["Natural", "Doce"]
-    },
-    {
-      name: "Limão",
-      description: "Acidez perfeita do limão natural. Revitalizante e cheio de energia jovem.",
-      color: "#EAB308",
-      gradient: "linear-gradient(135deg, #EAB308 0%, #FDE047 50%, #FEF08A 100%)",
-      accentColor: "#CA8A04",
-      isNew: false,
-      category: "Cítricos",
-      intensity: 4,
-      sweetness: 1,
-      refreshment: 5,
-      features: ["Refrescante", "Natural"]
+      features: ["Natural", "Doce", "Tropical"]
     }
   ];
 
@@ -251,7 +237,7 @@ export default function ProductShowcase() {
                 Família Yala Completa
               </h3>
               <p className="text-white/90 text-sm sm:text-base" data-testid="text-lineup-description">
-                Cinco sabores únicos para cada momento do seu dia
+                Quatro sabores únicos para cada momento do seu dia
               </p>
             </div>
           </div>
