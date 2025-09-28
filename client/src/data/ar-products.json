@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ar-product-1",
+    "name": "Cadeira Moderna",
+    "description": "Cadeira ergonômica para escritório",
+    "modelUrl": "/models/chair.glb",
+    "thumbnailUrl": "/images/chair-thumb.jpg",
+    "scale": 1.0,
+    "category": "Móveis",
+    "isActive": true,
+    "createdAt": "2025-09-28T12:00:00.000Z"
+  },
+  {
+    "id": "ar-product-2",
+    "name": "Mesa de Centro",
+    "description": "Mesa de centro em vidro temperado",
+    "modelUrl": "/models/table.glb",
+    "thumbnailUrl": "/images/table-thumb.jpg",
+    "scale": 0.8,
+    "category": "Móveis",
+    "isActive": true,
+    "createdAt": "2025-09-28T12:00:00.000Z"
+  },
+  {
+    "id": "ar-product-3",
+    "name": "Luminária LED",
+    "description": "Luminária de mesa com controle de intensidade",
+    "modelUrl": "/models/lamp.glb",
+    "thumbnailUrl": "/images/lamp-thumb.jpg",
+    "scale": 1.2,
+    "category": "Iluminação",
+    "isActive": true,
+    "createdAt": "2025-09-28T12:00:00.000Z"
+  }
+]

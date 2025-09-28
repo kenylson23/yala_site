@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ar-filter-1",
+    "name": "Logo da Marca",
+    "description": "Aplique o logo da nossa marca nas suas fotos",
+    "effectType": "brand",
+    "assetUrl": "/filters/brand-logo.json",
+    "thumbnailUrl": "/images/logo-filter-thumb.jpg",
+    "platform": ["web", "instagram", "tiktok"],
+    "brandName": "Nossa Marca",
+    "isActive": true,
+    "usageCount": 0,
+    "createdAt": "2025-09-28T12:00:00.000Z"
+  },
+  {
+    "id": "ar-filter-2",
+    "name": "Filtro Dourado",
+    "description": "Efeito dourado elegante para rostos",
+    "effectType": "face",
+    "assetUrl": "/filters/golden-face.json",
+    "thumbnailUrl": "/images/golden-filter-thumb.jpg",
+    "platform": ["web", "instagram"],
+    "brandName": "Nossa Marca",
+    "isActive": true,
+    "usageCount": 0,
+    "createdAt": "2025-09-28T12:00:00.000Z"
+  }
+]

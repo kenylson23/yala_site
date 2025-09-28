@@ -1,0 +1,18 @@
+[
+  {
+    "id": "label-scan-1",
+    "qrCode": "QR123456789",
+    "productId": "ar-product-1",
+    "productName": "Cadeira Moderna",
+    "description": "Informações detalhadas sobre a cadeira moderna",
+    "additionalInfo": {
+      "material": "Couro sintético",
+      "peso": "12kg",
+      "garantia": "2 anos",
+      "cores": ["Preto", "Marrom", "Branco"]
+    },
+    "imageUrl": "/images/chair-detail.jpg",
+    "isActive": true,
+    "scannedAt": "2025-09-28T12:00:00.000Z"
+  }
+]
