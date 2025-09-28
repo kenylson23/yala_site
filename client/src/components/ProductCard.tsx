@@ -38,11 +38,11 @@ const ProductCard = memo(function ProductCard({
   onViewProfile,
   onOpenMixer
 }: ProductCardProps) {
-  const handleCardClick = useCallback((e: React.MouseEvent) => {
+  const handleCardClick = (e: React.MouseEvent) => {
     // Only handle click if not clicking on buttons
     if ((e.target as HTMLElement).closest('button')) return;
     console.log(`Product card clicked: ${name}`);
-  }, [name]);
+  };
 
   return (
     <Card 
