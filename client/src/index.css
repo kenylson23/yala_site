@@ -660,4 +660,68 @@
       transition: none !important;
     }
   }
+
+  /* Mobile and Tablet Responsive Enhancements */
+  
+  /* Ensure minimum touch targets for mobile accessibility (44px minimum) */
+  /* Apply only to our custom interactive elements to avoid conflicts */
+  @media (max-width: 768px) {
+    .interactive-element {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    
+    /* Performance optimizations - disable heavy effects on mobile */
+    .mobile-reduced-effects .product-card::before {
+      display: none; /* Remove shine effect on mobile for performance */
+    }
+    
+    .mobile-reduced-effects .backdrop-blur-sm {
+      backdrop-filter: none; /* Remove blur for performance on mobile */
+    }
+    
+    /* Simplified shadows for mobile performance */
+    .mobile-reduced-effects .shadow-lg,
+    .mobile-reduced-effects .shadow-xl,
+    .mobile-reduced-effects .shadow-2xl {
+      box-shadow: var(--shadow);
+    }
+  }
+  
+  /* Tablet-specific optimizations */
+  @media (min-width: 768px) and (max-width: 1024px) {
+    .interactive-element {
+      min-height: 44px;
+    }
+  }
+  
+  /* High contrast mode support for accessibility */
+  @media (prefers-contrast: high) {
+    :root {
+      --elevate-1: rgba(0, 0, 0, 0.1);
+      --elevate-2: rgba(0, 0, 0, 0.2);
+    }
+    
+    .dark {
+      --elevate-1: rgba(255, 255, 255, 0.15);
+      --elevate-2: rgba(255, 255, 255, 0.3);
+    }
+  }
+  
+  /* Landscape phone optimizations - use opt-in class */
+  .landscape-optimized {
+    @media (max-height: 500px) and (orientation: landscape) {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+  }
+  
+  /* Enhanced focus styles for better mobile accessibility */
+  @media (max-width: 768px) {
+    *:focus-visible {
+      outline: 2px solid hsl(var(--primary));
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
 }
