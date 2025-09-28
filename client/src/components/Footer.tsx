@@ -297,15 +297,29 @@ export default function Footer() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-gray-400 text-sm" data-testid="text-copyright">
-              © 2024 Yala - Noble Group. Todos os direitos reservados.
+              © 2025 Yala - Noble Group. Todos os direitos reservados.
             </div>
-            <div className="flex gap-6 text-sm">
-              <a href="#" className="text-gray-400 hover:text-accent transition-colors" data-testid="link-privacy">
-                Política de Privacidade
-              </a>
-              <a href="#" className="text-gray-400 hover:text-accent transition-colors" data-testid="link-terms">
-                Termos de Uso
-              </a>
+            <div className="flex flex-col md:flex-row gap-4 md:gap-6 text-sm items-center">
+              <div className="flex gap-6">
+                <a href="#" className="text-gray-400 hover:text-accent transition-colors" data-testid="link-privacy">
+                  Política de Privacidade
+                </a>
+                <a href="#" className="text-gray-400 hover:text-accent transition-colors" data-testid="link-terms">
+                  Termos de Uso
+                </a>
+              </div>
+              <div className="text-gray-400 text-sm">
+                Desenvolvido por{' '}
+                <a 
+                  href="https://www.instagram.com/kenylson_lourenco/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-primary hover:text-primary/80 transition-colors font-medium"
+                  data-testid="link-developer-credit"
+                >
+                  Kenylson Lourenço
+                </a>
+              </div>
             </div>
           </div>
         </div>
